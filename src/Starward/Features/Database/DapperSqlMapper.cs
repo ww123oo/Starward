@@ -1,7 +1,4 @@
-﻿using Dapper;
-using Starward.Core;
-using Starward.Core.GameRecord.Genshin.TravelersDiary;
-using Starward.Core.GameRecord.StarRail.TrailblazeCalendar;
+using Dapper;
 using System;
 using System.Collections.Generic;
 using System.Data;
@@ -38,46 +35,8 @@ internal class DapperSqlMapper
 
 
 
-    public class TravelersDiaryPrimogemsMonthGroupStatsListHandler : SqlMapper.TypeHandler<List<TravelersDiaryPrimogemsMonthGroupStats>>
-    {
-        public override List<TravelersDiaryPrimogemsMonthGroupStats> Parse(object value)
-        {
-            if (value is string str)
-            {
-                if (!string.IsNullOrWhiteSpace(str))
-                {
-                    return JsonSerializer.Deserialize<List<TravelersDiaryPrimogemsMonthGroupStats>>(str, JsonSerializerOptions)!;
-                }
-            }
-            return new();
-        }
-
-        public override void SetValue(IDbDataParameter parameter, List<TravelersDiaryPrimogemsMonthGroupStats>? value)
-        {
-            parameter.Value = JsonSerializer.Serialize(value, JsonSerializerOptions);
-        }
-    }
 
 
-    public class TrailblazeCalendarMonthDataGroupByListHandler : SqlMapper.TypeHandler<List<TrailblazeCalendarMonthDataGroupBy>>
-    {
-        public override List<TrailblazeCalendarMonthDataGroupBy> Parse(object value)
-        {
-            if (value is string str)
-            {
-                if (!string.IsNullOrWhiteSpace(str))
-                {
-                    return JsonSerializer.Deserialize<List<TrailblazeCalendarMonthDataGroupBy>>(str, JsonSerializerOptions)!;
-                }
-            }
-            return new();
-        }
-
-        public override void SetValue(IDbDataParameter parameter, List<TrailblazeCalendarMonthDataGroupBy>? value)
-        {
-            parameter.Value = JsonSerializer.Serialize(value, JsonSerializerOptions);
-        }
-    }
 
 
     public class StringListHandler : SqlMapper.TypeHandler<List<string>>
@@ -101,18 +60,6 @@ internal class DapperSqlMapper
     }
 
 
-    public class GameBizHandler : SqlMapper.TypeHandler<GameBiz>
-    {
-        public override GameBiz Parse(object value)
-        {
-            return new GameBiz(value as string);
-        }
-
-        public override void SetValue(IDbDataParameter parameter, GameBiz value)
-        {
-            parameter.Value = value.Value;
-        }
-    }
 
 
 }

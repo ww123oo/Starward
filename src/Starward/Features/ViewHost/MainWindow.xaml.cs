@@ -1,10 +1,9 @@
-﻿using CommunityToolkit.Mvvm.ComponentModel;
+using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Messaging;
 using Microsoft.UI.Windowing;
 using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Controls;
 using Starward.Features.Background;
-using Starward.Features.GameLauncher;
 using System;
 using System.ComponentModel;
 using System.Runtime.InteropServices;
@@ -30,7 +29,6 @@ public sealed partial class MainWindow : WindowBase
         InitializeMainWindow();
         App.Current.EnsureSystemTray();
         WeakReferenceMessenger.Default.Register<AccentColorChangedMessage>(this, OnAccentColorChanged);
-        WeakReferenceMessenger.Default.Register<GameStartedMessage>(this, OnGameStarted);
     }
 
 
@@ -78,18 +76,6 @@ public sealed partial class MainWindow : WindowBase
 
 
 
-    private void OnGameStarted(object _, GameStartedMessage __)
-    {
-        StartGameAction action = AppConfig.StartGameAction;
-        if (action is StartGameAction.Hide)
-        {
-            this.Hide();
-        }
-        else if (action is StartGameAction.Minimize)
-        {
-            this.Minimize();
-        }
-    }
 
 
 

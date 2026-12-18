@@ -1,4 +1,4 @@
-﻿using Dapper;
+using Dapper;
 using Microsoft.Data.Sqlite;
 using SharpSevenZip;
 using System;
@@ -30,10 +30,7 @@ internal static class DatabaseService
     static DatabaseService()
     {
         SqlMapper.AddTypeHandler(new DapperSqlMapper.DateTimeOffsetHandler());
-        SqlMapper.AddTypeHandler(new DapperSqlMapper.TravelersDiaryPrimogemsMonthGroupStatsListHandler());
-        SqlMapper.AddTypeHandler(new DapperSqlMapper.TrailblazeCalendarMonthDataGroupByListHandler());
         SqlMapper.AddTypeHandler(new DapperSqlMapper.StringListHandler());
-        SqlMapper.AddTypeHandler(new DapperSqlMapper.GameBizHandler());
     }
 
 

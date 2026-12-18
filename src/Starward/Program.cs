@@ -1,17 +1,9 @@
-﻿global using Starward.Language;
-using Microsoft.Extensions.Configuration;
-using Microsoft.Windows.AppLifecycle;
-using Starward.Core;
-using Starward.Core.HoYoPlay;
-using Starward.Features.GameLauncher;
-using Starward.Features.RPC;
-using Starward.Features.UrlProtocol;
+global using Starward.Language;
 using System;
 using System.Collections;
 using System.Diagnostics;
 using System.IO;
 using System.Text;
-using System.Threading.Tasks;
 
 namespace Starward;
 
@@ -32,11 +24,8 @@ public static class Program
         AppDomain.CurrentDomain.UnhandledException += CurrentDomain_UnhandledException;
         Process.GetCurrentProcess().PriorityClass = ProcessPriorityClass.Normal;
 
-        AppConfig.IsWidgetProviderProcess = args.Length > 0 && args[0] is "-WidgetComServer";
-
         global::WinRT.ComWrappersSupport.InitializeComWrappers();
         AppConfig.CheckEnviroment();
-        HandleStartupAsync(args).GetAwaiter().GetResult();
 
         global::Microsoft.UI.Xaml.Application.Start((p) =>
         {
@@ -47,66 +36,6 @@ public static class Program
     }
 
 
-    private static async Task HandleStartupAsync(string[] args)
-    {
-        if (args.Length is 0 || AppConfig.UserDataFolder is null)
-        {
-            return;
-        }
-        string firstArg = args[0].ToLower();
-        IConfiguration config = new ConfigurationBuilder().AddCommandLine(args).Build();
-        if (firstArg is "rpc")
-        {
-            RpcRunner.Run(args);
-            Environment.Exit(0);
-        }
-        if (firstArg is "playtime")
-        {
-            int pid = config.GetValue<int>("pid");
-            GameBiz biz = (GameBiz)config.GetValue<string>("biz");
-            if (pid > 0)
-            {
-                var playtime = AppConfig.GetService<Features.PlayTime.PlayTimeRecordService>();
-                await playtime.LogPlayTimeAsync(biz, pid);
-            }
-            Environment.Exit(0);
-        }
-
-        if (firstArg is "startgame")
-        {
-            GameBiz biz = (GameBiz)config.GetValue<string>("biz");
-            GameId? gameId = GameId.FromGameBiz(biz);
-            if (gameId is not null)
-            {
-                await AppConfig.GetService<GameLauncherService>().StartGameAsync(gameId);
-            }
-            Environment.Exit(0);
-        }
-
-        if (firstArg.StartsWith("starward://"))
-        {
-            if (await UrlProtocolService.HandleUrlProtocolAsync(args[0]))
-            {
-                Environment.Exit(0);
-            }
-        }
-
-        if (firstArg.StartsWith("starward-hyp-login://"))
-        {
-            try
-            {
-                var main = AppInstance.FindOrRegisterForKey("Starward.Main");
-                if (!main.IsCurrent)
-                {
-                    await main.RedirectActivationToAsync(AppInstance.GetCurrent().GetActivatedEventArgs());
-                }
-            }
-            finally
-            {
-                Environment.Exit(0);
-            }
-        }
-    }
 
 
 

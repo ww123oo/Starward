@@ -1,12 +1,9 @@
-﻿using CommunityToolkit.Mvvm.Messaging;
+using CommunityToolkit.Mvvm.Messaging;
 using Microsoft.UI.Dispatching;
 using Microsoft.UI.Xaml;
 using Microsoft.Windows.AppLifecycle;
 using Starward.Features.Database;
-using Starward.Features.GamepadControl;
-using Starward.Features.Passport;
 using Starward.Features.ViewHost;
-using Starward.Features.Widget;
 using System;
 using System.Collections;
 using System.IO;
@@ -67,16 +64,6 @@ public partial class App : Application
 
     protected override async void OnLaunched(Microsoft.UI.Xaml.LaunchActivatedEventArgs _)
     {
-        if (AppConfig.IsWidgetProviderProcess)
-        {
-            DispatcherShutdownMode = DispatcherShutdownMode.OnExplicitShutdown;
-            if (!WidgetComServer.Start())
-            {
-                Environment.Exit(1);
-            }
-            return;
-        }
-
         string[] args = Environment.GetCommandLineArgs().Skip(1).ToArray();
 
 
@@ -88,7 +75,6 @@ public partial class App : Application
             Directory.CreateDirectory(defaultFolder);
             AppConfig.UserDataFolder = defaultFolder;
             DatabaseService.SetDatabase(defaultFolder);
-            Starward.GameInstall.GameFileDatabase.SetDatabase(defaultFolder);
             AppConfig.SaveConfiguration();
             AppConfig.LoadConfiguration();
         }
@@ -147,14 +133,6 @@ public partial class App : Application
             if (e.Data is ILaunchActivatedEventArgs { Arguments: string arguments })
             {
                 string?[] args = Shell32.CommandLineToArgvW(arguments);
-                if (args.Length > 1)
-                {
-                    string? url = args[1];
-                    if (url?.StartsWith("starward-hyp-login://") ?? false)
-                    {
-                        WeakReferenceMessenger.Default.Send(new HypThirdPartyLoginMessage(url));
-                    }
-                }
             }
         }
         catch { }
@@ -180,7 +158,6 @@ public partial class App : Application
     {
         m_MainWindow?.Close();
         m_SystemTrayWindow?.Close();
-        GamepadController.RestoreGamepadGuideButtonForGameBar();
         if (!quickExit)
         {
             try

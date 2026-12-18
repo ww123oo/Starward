@@ -1,8 +1,6 @@
-﻿using Microsoft.Win32;
+using Microsoft.Win32;
 using Starward.Features.Database;
-using Starward.GameInstall;
 using Starward.Helpers;
-using Starward.Setup.Core;
 using System;
 using System.Globalization;
 using System.IO;
@@ -85,7 +83,6 @@ public static partial class AppConfig
             {
                 CacheFolder = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "Starward");
             }
-            GameInstallEnv.CacheFolder = CacheFolder;
 
             string? userDataFolder = null;
             if (string.IsNullOrWhiteSpace(ConfigPath))
@@ -113,7 +110,6 @@ public static partial class AppConfig
                 {
                     UserDataFolder = userDataFolder;
                     DatabaseService.SetDatabase(userDataFolder);
-                    GameFileDatabase.SetDatabase(userDataFolder);
                     LoadConfiguration();
                 }
                 else
@@ -335,4 +331,11 @@ public static partial class AppConfig
 
 
 
+}
+
+// 第二階段改造：原 Starward.Setup.Core 已刪除，InstallType 搬到這裡保留。
+public enum InstallType
+{
+    Setup = 0,
+    Portable = 1,
 }

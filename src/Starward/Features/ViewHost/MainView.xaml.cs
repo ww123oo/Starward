@@ -1,10 +1,9 @@
-﻿using CommunityToolkit.Mvvm.ComponentModel;
+using CommunityToolkit.Mvvm.ComponentModel;
 using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Controls;
 using Microsoft.UI.Xaml.Media.Imaging;
 using Starward.Features.Background;
 using Starward.Features.DboZero;
-using Starward.Features.Passport;
 using System;
 using System.IO;
 using System.Threading.Tasks;
@@ -45,15 +44,6 @@ public sealed partial class MainView : UserControl
 
 
 
-    #region 相容保留（第二階段刪 GameRecord 時一併移除）
-
-    // Features/GameRecord 仍引用這兩個成員；第一階段保留空實作避免編譯牽連，
-    // UI 上沒有任何登入入口，永遠回傳 null。
-    public PassportUserInfoModel? CurrentPassportUser { get; private set; }
-
-    public Task<PassportUserInfoModel?> HypLoginAsync() => Task.FromResult<PassportUserInfoModel?>(null);
-
-    #endregion
 
 
 
