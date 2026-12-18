@@ -22,7 +22,6 @@ public sealed partial class SystemTrayWindow : WindowBase
         this.InitializeComponent();
         InitializeWindow();
         SetTrayIcon();
-        WeakReferenceMessenger.Default.Register<LanguageChangedMessage>(this, (_, _) => this.Bindings.Update());
     }
 
 
