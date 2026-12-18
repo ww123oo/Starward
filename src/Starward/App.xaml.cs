@@ -82,14 +82,15 @@ public partial class App : Application
 
         if (AppConfig.UserDataFolder is null)
         {
-            if (await new WelcomeWindow().WaitAsync())
-            {
-                AppConfig.LoadConfiguration();
-            }
-            else
-            {
-                Environment.Exit(0);
-            }
+            // 第一階段改造：不再跳 WelcomeWindow 選資料夾，
+            // 直接用預設資料夾進 DBOZero 更新頁（不要求選遊戲或登入）。
+            string defaultFolder = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "Starward");
+            Directory.CreateDirectory(defaultFolder);
+            AppConfig.UserDataFolder = defaultFolder;
+            DatabaseService.SetDatabase(defaultFolder);
+            Starward.GameInstall.GameFileDatabase.SetDatabase(defaultFolder);
+            AppConfig.SaveConfiguration();
+            AppConfig.LoadConfiguration();
         }
 
         instance = AppInstance.FindOrRegisterForKey("Starward.Main");

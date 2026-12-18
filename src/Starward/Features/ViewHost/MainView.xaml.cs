@@ -1,37 +1,24 @@
 ﻿using CommunityToolkit.Mvvm.ComponentModel;
-using CommunityToolkit.Mvvm.Input;
-using CommunityToolkit.Mvvm.Messaging;
-using Microsoft.Extensions.Logging;
 using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Controls;
-using Microsoft.UI.Xaml.Media.Animation;
-using NuGet.Versioning;
-using Starward.Core;
-using Starward.Core.HoYoPlay;
-using Starward.Features.Gacha;
-using Starward.Features.GameLauncher;
-using Starward.Features.GamepadControl;
-using Starward.Features.GameRecord;
-using Starward.Features.GameSelector;
+using Microsoft.UI.Xaml.Media.Imaging;
+using Starward.Features.Background;
+using Starward.Features.DboZero;
 using Starward.Features.Passport;
-using Starward.Features.Screenshot;
-using Starward.Features.SelfQuery;
-using Starward.Features.Setting;
-using Starward.Features.Update;
-using Starward.GameInstall;
-using Starward.Helpers;
 using System;
-using System.Collections.Generic;
-using System.Collections.ObjectModel;
-using System.Linq;
-using System.Net.Http;
-using System.Threading;
+using System.IO;
 using System.Threading.Tasks;
-using Windows.Foundation;
-
+using Windows.Storage.Pickers;
+using WinRT.Interop;
 
 namespace Starward.Features.ViewHost;
 
+/// <summary>
+/// 第一階段改造：主畫面改為 DBOZero 更新頁。
+/// 米哈遊的遊戲選擇器／抽卡／戰績／截圖／通行證入口與路由已移除，
+/// Features 程式碼先保留不刪（第二階段清單見 README-套用說明.md）。
+/// 更新邏輯來自 DBOZero-Updater 的 Placeholder 假資料流程（見 Features/DboZero）。
+/// </summary>
 [INotifyPropertyChanged]
 public sealed partial class MainView : UserControl
 {
@@ -39,604 +26,337 @@ public sealed partial class MainView : UserControl
     public static MainView Current { get; private set; }
 
 
-    private readonly ILogger<MainView> _logger = AppConfig.GetLogger<MainView>();
+    private readonly DboPathService _pathService = new();
+    private readonly IDboVersionChecker _versionChecker = new PlaceholderVersionChecker();
+    private readonly IDboUpdateEngine _updateEngine = new PlaceholderUpdateEngine();
 
-    private readonly PassportService _passportService = AppConfig.GetService<PassportService>();
-
-    private readonly HoYoPlayService _hoYoPlayService = AppConfig.GetService<HoYoPlayService>();
-
-    private readonly WindowsDeviceFpService _windowsDeviceFpService = AppConfig.GetService<WindowsDeviceFpService>();
-
-
-    public GameId? CurrentGameId { get; private set => SetProperty(ref field, value); }
-
-    public LauncherConfigModel? CurrentLauncherConfig { get; private set => SetProperty(ref field, value); }
-
-    private GameFeatureConfig CurrentGameFeatureConfig { get; set; }
-
+    private string? _gameDir;
+    private string? _localVersion;
+    private DboVersionInfo? _pendingUpdate;
 
 
     public MainView()
     {
         Current = this;
         this.InitializeComponent();
-        InitializeMainView();
+        LoadBackground();
+        TryRestoreLastGameDir();
     }
 
 
 
-    private void InitializeMainView()
-    {
-        this.Loaded += MainView_Loaded;
-        WeakReferenceMessenger.Default.Register<MainViewNavigateMessage>(this, OnMainViewNavigateMessageReceived);
-        WeakReferenceMessenger.Default.Register<BH3GlobalGameServerChangedMessage>(this, OnBH3GlobalGameServerChanged);
-        WeakReferenceMessenger.Default.Register<MainWindowStateChangedMessage>(this, (_, _) => _ = CheckUpdateOrShowRecentUpdateContentAsync());
-        WeakReferenceMessenger.Default.Register<EnabledLauncherConfigChangedMessage>(this, OnEnabledLauncherConfigChanged);
-        GameId? gameId = GameSwitcher.CurrentGameIcon?.GameId;
-        if (gameId?.GameBiz == GameBiz.bh3_global)
-        {
-            string? id = AppConfig.LastGameIdOfBH3Global;
-            if (!string.IsNullOrWhiteSpace(id))
-            {
-                gameId = new GameId(id, GameBiz.bh3_global);
-            }
-        }
-        CurrentGameId = gameId;
-        CurrentLauncherConfig = LauncherConfigModel.FromId(GameSwitcher.CurrentGameIcon?.LauncherId);
-        UpdateNavigationView();
-        InitializePassportUser();
-        if (CurrentGameId is null)
-        {
-            ShowLauncherConfigView();
-        }
-    }
+    #region 相容保留（第二階段刪 GameRecord 時一併移除）
 
+    // Features/GameRecord 仍引用這兩個成員；第一階段保留空實作避免編譯牽連，
+    // UI 上沒有任何登入入口，永遠回傳 null。
+    public PassportUserInfoModel? CurrentPassportUser { get; private set; }
 
-
-
-    private async void MainView_Loaded(object sender, Microsoft.UI.Xaml.RoutedEventArgs e)
-    {
-        CheckSystemProxy();
-        HotkeyManager.InitializeHotkey(this.XamlRoot.GetWindowHandle());
-        _ = CheckUpdateOrShowRecentUpdateContentAsync();
-        LogUploadService.Start();
-        if (AppConfig.EnableGamepadController)
-        {
-            await Task.Delay(1000);
-            var queue = Content.DispatcherQueue;
-            _ = Task.Run(() => GamepadController.Initialize(queue));
-        }
-    }
-
-
-    private async void CheckSystemProxy()
-    {
-        try
-        {
-            await Task.Delay(1500);
-            Uri? proxy = HttpClient.DefaultProxy.GetProxy(new Uri("https://starward.scighost.com"));
-            if (proxy is not null)
-            {
-                InAppToast.MainWindow?.Information(Lang.MainView_CheckSystemProxy_SystemProxyIsEnabled, proxy.ToString(), 5000);
-            }
-        }
-        catch { }
-    }
-
-
-    private void GameSwitcher_CurrentGameChanged(object? sender, PinnedGameIcon icon)
-    {
-        GameId gameId = icon.GameId;
-        if (icon.GameId.GameBiz == GameBiz.bh3_global)
-        {
-            string? id = AppConfig.LastGameIdOfBH3Global;
-            if (!string.IsNullOrWhiteSpace(id))
-            {
-                gameId = new GameId(id, GameBiz.bh3_global);
-            }
-        }
-        CurrentGameId = gameId;
-        var newConfig = LauncherConfigModel.FromId(icon.LauncherId);
-        if (CurrentLauncherConfig != newConfig)
-        {
-            CurrentLauncherConfig = newConfig;
-            InitializePassportUser();
-        }
-        UpdateNavigationView();
-        HideLauncherConfigView();
-        UpdateDragableArea();
-    }
-
-
-    private void OnBH3GlobalGameServerChanged(object _, BH3GlobalGameServerChangedMessage message)
-    {
-        if (CurrentGameId?.GameBiz == GameBiz.bh3_global && CurrentGameId.Id != message.GameId)
-        {
-            CurrentGameId = new(message.GameId, GameBiz.bh3_global);
-            NavigateTo(typeof(GameLauncherPage), CurrentGameId, new SuppressNavigationTransitionInfo());
-        }
-    }
-
-
-
-    #region UI
-
-
-    [RelayCommand]
-    private void ShowLauncherConfigView()
-    {
-        LauncherConfigView.Visibility = Visibility.Visible;
-        LauncherConfigView.Opacity = 1;
-        LauncherConfigView.IsHitTestVisible = true;
-        LauncherConfigView.ShowGameInfosIfNoGames();
-    }
-
-
-
-    private void HideLauncherConfigView()
-    {
-        LauncherConfigView.GoBack();
-        LauncherConfigView.GoBack();
-    }
-
-
-    /// <summary>
-    /// 更新窗口拖拽区域
-    /// </summary>
-    private void GameSwitcher_SizeChanged(object sender, SizeChangedEventArgs e)
-    {
-        UpdateDragableArea();
-    }
-
-
-
-    private void UpdateDragableArea()
-    {
-        try
-        {
-            double x = GameSwitcher.ActualWidth + 62;
-            this.XamlRoot.SetWindowDragRectangles([new Rect(x, 0, 10000, 48)]);
-        }
-        catch { }
-    }
-
+    public Task<PassportUserInfoModel?> HypLoginAsync() => Task.FromResult<PassportUserInfoModel?>(null);
 
     #endregion
 
 
 
-    #region Navigation
-
-
-
-
-
-    private void UpdateNavigationView()
-    {
-        CurrentGameFeatureConfig = GameFeatureConfig.FromGameId(CurrentGameId);
-
-        NavigationViewItem_Launcher.Visibility = CurrentGameFeatureConfig.SupportedPages.Contains(nameof(GameLauncherPage)).ToVisibility();
-        NavigationViewItem_Screenshot.Visibility = CurrentGameFeatureConfig.SupportedPages.Contains(nameof(ScreenshotPage)).ToVisibility();
-        NavigationViewItem_GachaLog.Visibility = CurrentGameFeatureConfig.SupportedPages.Contains(nameof(GachaLogPage)).ToVisibility();
-        NavigationViewItem_HoyolabToolbox.Visibility = CurrentGameFeatureConfig.SupportedPages.Contains(nameof(GameRecordPage)).ToVisibility();
-        NavigationViewItem_SelfQuery.Visibility = CurrentGameFeatureConfig.SupportedPages.Contains(nameof(SelfQueryPage)).ToVisibility();
-        NavigationViewItem_GenshinBeyondGacha.Visibility = CurrentGameFeatureConfig.SupportedPages.Contains(nameof(GenshinBeyondGachaPage)).ToVisibility();
-
-        if (CurrentGameId?.GameBiz.IsChinaServer() ?? false)
-        {
-            ToolTipService.SetToolTip(NavigationViewItem_HoyolabToolbox, Lang.HyperionToolbox);
-            TextBlock_HoyolabToolbox.Text = Lang.HyperionToolbox;
-        }
-        if (CurrentGameId?.GameBiz.IsGlobalServer() ?? false)
-        {
-            ToolTipService.SetToolTip(NavigationViewItem_HoyolabToolbox, Lang.HoYoLABToolbox);
-            TextBlock_HoyolabToolbox.Text = Lang.HoYoLABToolbox;
-        }
-
-        if (CurrentGameId is null)
-        {
-            NavigateTo(typeof(BlankPage));
-        }
-        else if (MainView_Frame.SourcePageType?.Name is not nameof(SettingPage))
-        {
-            NavigateTo(MainView_Frame.SourcePageType);
-        }
-    }
-
-
+    #region 導航
 
     private void NavigationView_ItemInvoked(NavigationView sender, NavigationViewItemInvokedEventArgs args)
     {
+        if (args.InvokedItemContainer is NavigationViewItem item)
+        {
+            bool about = item.Tag as string == "DboAbout";
+            UpdatePanel.Visibility = about ? Visibility.Collapsed : Visibility.Visible;
+            AboutPanel.Visibility = about ? Visibility.Visible : Visibility.Collapsed;
+        }
+    }
+
+    #endregion
+
+
+
+    #region 背景（自訂圖片 + Starward 主題色擷取）
+
+    private void LoadBackground()
+    {
         try
         {
-            if (args.InvokedItemContainer?.IsSelected ?? false)
+            string? bgPath = _pathService.GetBackgroundPath();
+            if (string.IsNullOrEmpty(bgPath) || !File.Exists(bgPath))
             {
+                BackgroundImage.Source = null;
+                BackgroundImage.Opacity = 0;
                 return;
             }
-            if (args.IsSettingsInvoked)
-            {
-                NavigateTo(typeof(SettingPage));
-            }
-            else
-            {
-                if (args.InvokedItemContainer is NavigationViewItem item)
-                {
-                    var type = item.Tag switch
-                    {
-                        nameof(GameLauncherPage) => typeof(GameLauncherPage),
-                        nameof(ScreenshotPage) => typeof(ScreenshotPage),
-                        nameof(GachaLogPage) => typeof(GachaLogPage),
-                        nameof(GameRecordPage) => typeof(GameRecordPage),
-                        nameof(SelfQueryPage) => typeof(SelfQueryPage),
-                        nameof(GenshinBeyondGachaPage) => typeof(GenshinBeyondGachaPage),
-                        _ => null,
-                    };
-                    NavigateTo(type);
-                }
-            }
+            BackgroundImage.Source = new BitmapImage(new Uri(bgPath));
+            BackgroundImage.Opacity = 1;
+            _ = ExtractAccentColorAsync(bgPath);
+        }
+        catch
+        {
+            BackgroundImage.Source = null;
+            BackgroundImage.Opacity = 0;
+        }
+    }
+
+
+    private async Task ExtractAccentColorAsync(string file)
+    {
+        try
+        {
+            using var fs = File.OpenRead(file);
+            var decoder = await Windows.Graphics.Imaging.BitmapDecoder.CreateAsync(fs.AsRandomAccessStream());
+            var pixelData = await decoder.GetPixelDataAsync(
+                Windows.Graphics.Imaging.BitmapPixelFormat.Bgra8,
+                Windows.Graphics.Imaging.BitmapAlphaMode.Premultiplied,
+                new Windows.Graphics.Imaging.BitmapTransform(),
+                Windows.Graphics.Imaging.ExifOrientationMode.IgnoreExifOrientation,
+                Windows.Graphics.Imaging.ColorManagementMode.DoNotColorManage);
+            var color = AccentColorHelper.GetAccentColor(pixelData.DetachPixelData(), (int)decoder.PixelWidth, (int)decoder.PixelHeight);
+            AccentColorHelper.ChangeAppAccentColor(color);
         }
         catch { }
     }
 
 
-
-    private void NavigateTo(Type? page, object? param = null, NavigationTransitionInfo? infoOverride = null)
+    private async void BackgroundButton_Click(object sender, RoutedEventArgs e)
     {
-        page ??= typeof(GameLauncherPage);
-        if (page.Name is nameof(BlankPage) && CurrentGameId is null)
-        {
+        var picker = new FileOpenPicker();
+        picker.FileTypeFilter.Add(".jpg");
+        picker.FileTypeFilter.Add(".jpeg");
+        picker.FileTypeFilter.Add(".png");
+        picker.FileTypeFilter.Add(".webp");
+        picker.SuggestedStartLocation = PickerLocationId.PicturesLibrary;
+        InitializeWithWindow.Initialize(picker, MainWindow.Current.WindowHandle);
 
-        }
-        else if (page.Name is not nameof(SettingPage) && !CurrentGameFeatureConfig.SupportedPages.Contains(page.Name))
-        {
-            page = typeof(GameLauncherPage);
-        }
-        if (page.Name is nameof(GameLauncherPage))
-        {
-            MainView_NavigationView.SelectedItem = NavigationViewItem_Launcher;
-        }
-        MainView_Frame.Navigate(page, param ?? CurrentGameId, infoOverride);
-        if (page.Name is nameof(BlankPage) or nameof(GameLauncherPage))
-        {
-            Border_OverlayMask.Opacity = 0;
-        }
-        else
-        {
-            Border_OverlayMask.Opacity = 1;
-        }
-    }
-
-
-
-    private void OnMainViewNavigateMessageReceived(object _, MainViewNavigateMessage message)
-    {
-        if (message.GameId is not null)
-        {
-            CurrentGameId = message.GameId;
-            UpdateNavigationView();
-            var launcher = _hoYoPlayService.GetLauncherConfig(message.GameId);
-            if (launcher is not null)
-            {
-                var newConfig = LauncherConfigModel.FromId(launcher.Id);
-                if (CurrentLauncherConfig != newConfig)
-                {
-                    CurrentLauncherConfig = newConfig;
-                    InitializePassportUser();
-                }
-            }
-            else
-            {
-                CurrentLauncherConfig = null;
-            }
-        }
-        NavigateTo(message.Page, message.GameId);
-        HideLauncherConfigView();
-    }
-
-
-
-    private async void OnEnabledLauncherConfigChanged(object _, EnabledLauncherConfigChangedMessage message)
-    {
-        await Task.Delay(300);
-        CurrentGameId = GameSwitcher.CurrentGameIcon?.GameId;
-        if (GameSwitcher.CurrentGameIcon is not null)
-        {
-            var newConfig = LauncherConfigModel.FromId(GameSwitcher.CurrentGameIcon.LauncherId);
-            if (CurrentLauncherConfig != newConfig)
-            {
-                CurrentLauncherConfig = newConfig;
-                InitializePassportUser();
-            }
-        }
-        else
-        {
-            CurrentLauncherConfig = null;
-        }
-        UpdateNavigationView();
-    }
-
-
-
-
-    #endregion
-
-
-
-    #region Update
-
-
-    private DateTimeOffset _lastCheckUpdateTime;
-
-    private DateTimeOffset _lastShowUpdateTime;
-
-    private SemaphoreSlim _updateLock = new(1, 1);
-
-
-    private async Task CheckUpdateOrShowRecentUpdateContentAsync()
-    {
-#if DEBUG || DONOT_CHECK_UPDATE
-        return;
-#endif
-#pragma warning disable CS0162 // 检测到无法访问的代码
-        if (!await _updateLock.WaitAsync(0))
+        var file = await picker.PickSingleFileAsync();
+        if (file is null)
         {
             return;
         }
-        await Task.Delay(1000);
-#pragma warning restore CS0162 // 检测到无法访问的代码
         try
         {
-            if (_lastCheckUpdateTime == default && NuGetVersion.TryParse(AppConfig.AppVersion, out var appVersion))
+            Directory.CreateDirectory(_pathService.BackgroundDirectory);
+            string dest = Path.Combine(_pathService.BackgroundDirectory, "custom_bg" + Path.GetExtension(file.Name));
+            using (var src = await file.OpenStreamForReadAsync())
+            using (var dst = File.Create(dest))
             {
-                _ = NuGetVersion.TryParse(AppConfig.LastAppVersion, out var lastVersion);
-                if (appVersion != lastVersion)
-                {
-                    if (AppConfig.ShowUpdateContentAfterUpdateRestart)
-                    {
-                        new UpdateWindow().Activate();
-                    }
-                    else
-                    {
-                        AppConfig.LastAppVersion = AppConfig.AppVersion;
-                    }
-                    _lastCheckUpdateTime = DateTimeOffset.Now - TimeSpan.FromMinutes(55);
-                    return;
-                }
+                await src.CopyToAsync(dst);
             }
-            DateTimeOffset now = DateTimeOffset.Now;
-            if (now - _lastCheckUpdateTime > TimeSpan.FromHours(1))
+            _pathService.SetBackgroundPath(dest);
+            LoadBackground();
+            StatusText.Text = "背景已更新。";
+        }
+        catch (Exception ex)
+        {
+            StatusText.Text = $"設定背景失敗：{ex.Message}";
+        }
+    }
+
+    #endregion
+
+
+
+    #region 遊戲目錄
+
+    private void TryRestoreLastGameDir()
+    {
+        string? last = _pathService.GetLastGameDir();
+        if (string.IsNullOrEmpty(last) || !_pathService.IsValidGameDirectory(last))
+        {
+            return;
+        }
+        ApplyGameDir(last);
+        StatusText.Text = "已還原上次選擇的遊戲目錄。";
+    }
+
+
+    private void ApplyGameDir(string path)
+    {
+        _gameDir = path;
+        _localVersion = _pathService.ReadLocalVersion(path) ?? "未知";
+        _pendingUpdate = null;
+
+        VersionText.Text = $"本地版本：{_localVersion}";
+        PathText.Text = path;
+        CheckUpdateButton.IsEnabled = true;
+        RepairButton.IsEnabled = true;
+        UpdateButton.IsEnabled = false;
+    }
+
+
+    private async void SelectDirButton_Click(object sender, RoutedEventArgs e)
+    {
+        var picker = new FolderPicker();
+        picker.FileTypeFilter.Add("*");
+        InitializeWithWindow.Initialize(picker, MainWindow.Current.WindowHandle);
+
+        var folder = await picker.PickSingleFolderAsync();
+        if (folder is null)
+        {
+            return;
+        }
+        string path = folder.Path;
+        if (!_pathService.IsValidGameDirectory(path))
+        {
+            StatusText.Text = "此目錄不像是有效的 DBOZero 遊戲目錄（缺少 version.txt / pack / 主程式）。";
+            CheckUpdateButton.IsEnabled = false;
+            RepairButton.IsEnabled = false;
+            UpdateButton.IsEnabled = false;
+            return;
+        }
+        ApplyGameDir(path);
+        _pathService.SetLastGameDir(path);
+        StatusText.Text = "已選擇遊戲目錄，可以檢查更新或修復。";
+    }
+
+    #endregion
+
+
+
+    #region 檢查／更新／修復（Placeholder 假資料流程）
+
+    private async void CheckUpdateButton_Click(object sender, RoutedEventArgs e)
+    {
+        if (_gameDir is null || _localVersion is null)
+        {
+            return;
+        }
+        SetBusy(true);
+        StatusText.Text = "正在檢查版本…";
+        UpdateButton.IsEnabled = false;
+        _pendingUpdate = null;
+        try
+        {
+            var info = await _versionChecker.CheckAsync(_localVersion);
+            if (string.Equals(info.Version, _localVersion, StringComparison.OrdinalIgnoreCase))
             {
-                var release = await AppConfig.GetService<UpdateService>().CheckUpdateAsync(false);
-                _lastCheckUpdateTime = now;
-                if (release != null && now - _lastShowUpdateTime > TimeSpan.FromHours(6) && now.Date != _lastShowUpdateTime.Date)
-                {
-                    new UpdateWindow { NewVersion = release }.Activate();
-                    _lastShowUpdateTime = now;
-                }
+                StatusText.Text = $"目前已是最新版本（{info.Version}）。\n{info.ReleaseNotes}";
+            }
+            else
+            {
+                _pendingUpdate = info;
+                string sizeHint = info.ForceFullUpdate
+                    ? FormatSize(info.FullPackageSize)
+                    : FormatSize(info.DiffPackageSize ?? info.FullPackageSize);
+                StatusText.Text =
+                    $"發現新版本 {info.Version}（本地 {_localVersion}）\n" +
+                    $"{info.ReleaseNotes}\n" +
+                    (string.IsNullOrEmpty(sizeHint) ? "" : $"預估大小：{sizeHint}\n") +
+                    (info.ForceFullUpdate ? "將使用完整包更新。" : "將優先使用差分更新。");
+                UpdateButton.IsEnabled = true;
             }
         }
         catch (Exception ex)
         {
-            _logger.LogError(ex, "Check update");
+            StatusText.Text = $"檢查失敗：{ex.Message}";
         }
         finally
         {
-            _updateLock.Release();
+            SetBusy(false);
         }
     }
 
+
+    private async void UpdateButton_Click(object sender, RoutedEventArgs e)
+    {
+        if (_gameDir is null || _pendingUpdate is null)
+        {
+            return;
+        }
+        SetBusy(true);
+        ProgressPanel.Visibility = Visibility.Visible;
+        var progress = new Progress<DboUpdateProgress>(OnProgress);
+        try
+        {
+            if (_pendingUpdate.ForceFullUpdate || string.IsNullOrEmpty(_pendingUpdate.DiffPackageUrl))
+            {
+                await _updateEngine.UpdateFullAsync(_gameDir, _pendingUpdate, progress);
+            }
+            else
+            {
+                await _updateEngine.UpdateDiffAsync(_gameDir, _pendingUpdate, progress);
+            }
+            // 假資料流程結束後把本地版本顯示成遠端版本（真實實作應寫回 version.txt）
+            _localVersion = _pendingUpdate.Version;
+            VersionText.Text = $"本地版本：{_localVersion}";
+            _pendingUpdate = null;
+            UpdateButton.IsEnabled = false;
+            StatusText.Text = "更新完成（假資料流程）。";
+        }
+        catch (Exception ex)
+        {
+            StatusText.Text = $"更新失敗：{ex.Message}";
+        }
+        finally
+        {
+            SetBusy(false);
+            ProgressPanel.Visibility = Visibility.Collapsed;
+        }
+    }
+
+
+    private async void RepairButton_Click(object sender, RoutedEventArgs e)
+    {
+        if (_gameDir is null)
+        {
+            return;
+        }
+        SetBusy(true);
+        ProgressPanel.Visibility = Visibility.Visible;
+        var progress = new Progress<DboUpdateProgress>(OnProgress);
+        try
+        {
+            var demoManifest = PlaceholderUpdateEngine.CreateDemoManifest();
+            await _updateEngine.RepairAsync(_gameDir, demoManifest, progress);
+            StatusText.Text = "修復完成（假資料流程）。";
+        }
+        catch (Exception ex)
+        {
+            StatusText.Text = $"修復失敗：{ex.Message}";
+        }
+        finally
+        {
+            SetBusy(false);
+            ProgressPanel.Visibility = Visibility.Collapsed;
+        }
+    }
+
+
+    private void OnProgress(DboUpdateProgress p)
+    {
+        ProgressBar.Value = p.Percent;
+        ProgressPercentText.Text = $"{p.Percent:0}%";
+        StatusText.Text = p.Message ?? p.Stage.ToString();
+        ProgressDetailText.Text = p.CurrentFile ?? "";
+    }
+
+
+    private void SetBusy(bool busy)
+    {
+        SelectDirButton.IsEnabled = !busy;
+        CheckUpdateButton.IsEnabled = !busy && _gameDir is not null;
+        RepairButton.IsEnabled = !busy && _gameDir is not null;
+        BackgroundButton.IsEnabled = !busy;
+        UpdateButton.IsEnabled = !busy && _pendingUpdate is not null;
+    }
+
+
+    private static string FormatSize(long? bytes)
+    {
+        if (bytes is null or <= 0)
+        {
+            return "";
+        }
+        double v = bytes.Value;
+        string[] units = ["B", "KB", "MB", "GB"];
+        int i = 0;
+        while (v >= 1024 && i < units.Length - 1)
+        {
+            v /= 1024;
+            i++;
+        }
+        return $"{v:0.##} {units[i]}";
+    }
 
     #endregion
-
-
-
-    #region Passport
-
-
-    [ObservableProperty]
-    public partial PassportUserInfoModel? CurrentPassportUser { get; set; }
-
-    public ObservableCollection<PassportUserInfoModel>? PassportUsers { get; set => SetProperty(ref field, value); }
-
-    public bool AuthLoginGameByPassportAccount
-    {
-        get; set
-        {
-            if (SetProperty(ref field, value))
-            {
-                AppConfig.AuthLoginGameByPassportAccount = value;
-            }
-        }
-    } = AppConfig.AuthLoginGameByPassportAccount;
-
-
-    private void InitializePassportUser()
-    {
-        try
-        {
-            CurrentPassportUser = null;
-            PassportUsers = null;
-            UpdateHypFlyoutLayout();
-            if (CurrentLauncherConfig?.CanLogin ?? false)
-            {
-                _ = _windowsDeviceFpService.InitializeDeviceFpAsync(CurrentLauncherConfig.Region);
-                PassportUsers = new(PassportService.GetPassportUserInfos(CurrentLauncherConfig.Region));
-                if (PassportUsers.Count > 0)
-                {
-                    CurrentPassportUser = PassportUsers.FirstOrDefault(x => x.Aid == AppConfig.GetLastPassportUserAid(CurrentLauncherConfig.Region));
-                    CurrentPassportUser ??= PassportUsers.FirstOrDefault();
-                    UpdateHypFlyoutLayout();
-                    _ = VerifyPassportSessionAsync(PassportUsers);
-                }
-            }
-        }
-        catch (Exception ex)
-        {
-            _logger.LogError(ex, "Initialize passport user");
-        }
-    }
-
-
-    private async Task VerifyPassportSessionAsync(IEnumerable<PassportUserInfoModel> list)
-    {
-        try
-        {
-            await Task.WhenAll(list.Select(x => _passportService.VerifySessionAsync(x)));
-        }
-        catch (Exception ex)
-        {
-            _logger.LogError(ex, "Verfiy passport session");
-        }
-    }
-
-
-    partial void OnCurrentPassportUserChanged(PassportUserInfoModel? value)
-    {
-        _hoYoPlayService.PassportUserInfo = value;
-        if (value is not null)
-        {
-            AppConfig.SetLastPassportUserAid(value.Region, value.Aid);
-        }
-    }
-
-
-    [RelayCommand]
-    public async Task<PassportUserInfoModel?> HypLoginAsync()
-    {
-        try
-        {
-            if (CurrentLauncherConfig?.CanLogin ?? false)
-            {
-                var model = await new HypLoginWindow
-                {
-                    ParentWindowHandle = MainWindow.Current.WindowHandle,
-                    ServerRegion = CurrentLauncherConfig.Region
-                }.LoginAsync();
-                if (model is not null)
-                {
-                    PassportUsers ??= new();
-                    if (PassportUsers.FirstOrDefault(x => x.Aid == model.Aid) is PassportUserInfoModel oldModel)
-                    {
-                        int index = PassportUsers.IndexOf(oldModel);
-                        PassportUsers.Remove(oldModel);
-                        PassportUsers.Insert(index, model);
-                    }
-                    else
-                    {
-                        PassportUsers.Add(model);
-                    }
-                    CurrentPassportUser = model;
-                    UpdateHypFlyoutLayout();
-                    PassportService.SavePassportUserInfo(model);
-                    MainWindow.Current.Show();
-                    await AppConfig.GetService<GameRecordRoleService>().UpdateGameRolesByPassportAsync(model);
-                    return model;
-                }
-            }
-        }
-        catch (Exception ex)
-        {
-            _logger.LogError(ex, "Hyp login");
-            InAppToast.MainWindow?.Error(ex, Lang.MainView_LoginFailed);
-        }
-        return null;
-    }
-
-
-    private void Button_HypLogout_Click(object sender, RoutedEventArgs e)
-    {
-        try
-        {
-            if (sender is FrameworkElement { DataContext: PassportUserInfoModel model })
-            {
-                PassportService.DeletePassportUserInfo(model);
-                _ = _passportService.LogoutAsync(model);
-                if (AppConfig.GetLastPassportUserAid(model.Region) == model.Aid)
-                {
-                    AppConfig.SetLastPassportUserAid(model.Region, 0);
-                }
-                if (CurrentPassportUser == model)
-                {
-                    PassportUsers?.Remove(model);
-                    CurrentPassportUser = PassportUsers?.FirstOrDefault();
-                }
-                else
-                {
-                    PassportUsers?.Remove(model);
-                }
-                UpdateHypFlyoutLayout();
-            }
-        }
-        catch (Exception ex)
-        {
-            _logger.LogError(ex, "Hyp logout");
-        }
-    }
-
-
-    [RelayCommand]
-    private void HypLogout()
-    {
-        try
-        {
-            var model = CurrentPassportUser;
-            if (model is null)
-            {
-                return;
-            }
-            PassportService.DeletePassportUserInfo(model);
-            _ = _passportService.LogoutAsync(model);
-            if (AppConfig.GetLastPassportUserAid(model.Region) == model.Aid)
-            {
-                AppConfig.SetLastPassportUserAid(model.Region, 0);
-            }
-            PassportUsers?.Remove(model);
-            CurrentPassportUser = PassportUsers?.FirstOrDefault();
-            UpdateHypFlyoutLayout();
-        }
-        catch (Exception ex)
-        {
-            _logger.LogError(ex, "Hyp logout");
-        }
-    }
-
-
-    private void UpdateHypFlyoutLayout()
-    {
-        if (PassportUsers?.Count > 1)
-        {
-            ColumnDefinition_HypLoginColumn0.MaxWidth = 200;
-            ListView_HypAccunt.Visibility = Visibility.Visible;
-            Button_HypLogout.Visibility = Visibility.Collapsed;
-        }
-        else if (PassportUsers?.Count > 0)
-        {
-            ColumnDefinition_HypLoginColumn0.MaxWidth = double.PositiveInfinity;
-            ListView_HypAccunt.Visibility = Visibility.Collapsed;
-            Button_HypLogout.Visibility = Visibility.Visible;
-        }
-        else
-        {
-            ColumnDefinition_HypLoginColumn0.MaxWidth = double.PositiveInfinity;
-            ListView_HypAccunt.Visibility = Visibility.Collapsed;
-            Button_HypLogout.Visibility = Visibility.Collapsed;
-        }
-    }
-
-
-    #endregion
-
-
-}
-
-
-
-file static class BoolToVisibilityExtension
-{
-
-    public static Visibility ToVisibility(this bool value)
-    {
-        return value ? Visibility.Visible : Visibility.Collapsed;
-    }
 
 }

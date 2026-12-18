@@ -5,8 +5,6 @@ using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Controls;
 using Starward.Features.Background;
 using Starward.Features.GameLauncher;
-using Starward.Features.Overlay;
-using Starward.Features.Screenshot;
 using System;
 using System.ComponentModel;
 using System.Runtime.InteropServices;
@@ -39,7 +37,7 @@ public sealed partial class MainWindow : WindowBase
 
     private void InitializeMainWindow()
     {
-        Title = "Starward";
+        Title = "DBOZero 更新器";
         AppWindow.TitleBar.ExtendsContentIntoTitleBar = true;
         AppWindow.TitleBar.IconShowOptions = IconShowOptions.ShowIconAndSystemMenu;
         AppWindow.TitleBar.PreferredHeightOption = TitleBarHeightOption.Tall;
@@ -233,17 +231,10 @@ public sealed partial class MainWindow : WindowBase
         }
         else if (uMsg == (uint)User32.WindowMessage.WM_HOTKEY)
         {
-            if (wParam == 44444)
+            if (wParam == 44444 || wParam == 44445)
             {
-                if (!RunningGameService.OpenOverlayWindow())
-                {
-                    this.Show();
-                }
-            }
-            else if (wParam == 44445)
-            {
-                // 截图
-                ScreenCaptureService.Capture();
+                // 第一階段改造：米哈遊 overlay/截圖熱鍵已停用，改為顯示主視窗
+                this.Show();
             }
         }
         return base.WindowSubclassProc(hWnd, uMsg, wParam, lParam, uIdSubclass, dwRefData);
