@@ -1,66 +1,74 @@
-# Starward → DBOZero 更新器 第一階段改造包
+# Starward → DBOZero 更新器 第二階段：真正刪除米哈遊檔案
 
-分支：`experiment/dbozero`（基於 main 7970990 / 0.19.6）
-目標：砍掉米哈遊頁面入口、把 DBOZero 更新邏輯塞進主畫面。**可編譯優先**，Features 程式碼先不刪。
+分支：`experiment/dbozero`（已套 stage1、編譯成功、主畫面確認）
+本階段只刪檔清理，**不改更新邏輯**（DboUpdateService 仍是 Placeholder，真實邏輯下一階段搬）。
 
-## 套用方式
+## 套用順序（分兩批，每批編過再下一批）
 
-把 zip 解壓後，裡面的 `src/` 整個覆蓋到你的 clone（`I:\DBOZero-Updater-StarwardUI\Starward`）同名路徑。共 5 個檔案：
-
-| 檔案 | 動作 | 說明 |
-|---|---|---|
-| `src/Starward/Features/ViewHost/MainView.xaml` | 覆蓋 | 主畫面改 DBOZero 更新頁 |
-| `src/Starward/Features/ViewHost/MainView.xaml.cs` | 覆蓋 | 更新頁邏輯（目錄/檢查/更新/修復/背景） |
-| `src/Starward/Features/DboZero/DboUpdateService.cs` | 新增 | DBO 更新邏輯（Placeholder 假資料流程） |
-| `src/Starward/Features/ViewHost/MainWindow.xaml.cs` | 覆蓋 | 視窗標題改「DBOZero 更新器」、停用 overlay/截圖熱鍵 |
-| `src/Starward/App.xaml.cs` | 覆蓋 | 啟動不再跳 Welcome 選資料夾，直接進更新頁 |
-
-不需要改 csproj、不需要新增 NuGet 套件（SDK-style 自動包含新檔案）。
-
-## 編譯與執行
+先把 stage1 commit 存檔（bat 會檢查 git 是否乾淨，未 commit 會警告）：
 
 ```powershell
 cd I:\DBOZero-Updater-StarwardUI\Starward
-dotnet build src/Starward/Starward.csproj -c Debug -p:Platform=x64
-.\src\Starward\bin\x64\Debug\net11.0-windows10.0.26100.0\win-x64\Starward.exe
+git add -A
+git commit -m "stage1: DBOZero main view"
 ```
 
-（NUGET_PACKAGES 已設 `C:\NuGetPackages`，中文使用者名不會再爆 cswinrt 編碼。）
+然後在 clone 根目錄依序執行（把解壓出的 `Starward-DBOZero-stage2` 資料夾放在旁邊，用完整路徑跑 bat；bat 以「目前目錄」為 clone 根目錄）：
 
-## 預期畫面
+```powershell
+cd I:\DBOZero-Updater-StarwardUI\Starward
+<解壓路徑>\Starward-DBOZero-stage2\apply-stage2a.bat
+```
 
-- 1200×676 視窗，標題「DBOZero 更新器」，深藍漸層背景（不使用米哈遊素材）。
-- 左側 56px 圖示欄只剩兩個入口：**更新**、**關於**。遊戲選擇器、抽卡、戰績、截圖、通行證登入入口全部消失，設定齒輪也隱藏。
-- 左上大標題 DBOZero / Nyx 更新器 + 本地版本膠囊；右下毛玻璃卡：遊戲目錄、選擇目錄／檢查更新／修復／背景四個按鈕、進度條+百分比、狀態文字、常駐大「開始更新」按鈕（無待更新版本時停用）。
-- 選目錄後記住（`%LocalAppData%\DBOZeroUpdater\`），下次啟動自動還原。背景可換自訂圖，主題色跟著背景擷取（Starward 的 AccentColorHelper）。
-- 檢查／更新／修復目前是 **Placeholder 假資料流程**（本地版本非 4.2.0 就提示新版、只跑進度條不動檔案），與 DBOZero-Updater GitHub 版（a1f71cd）行為一致。**你的本地更新器有更新版未推，邏輯若已改，請比對 `DboUpdateService.cs`。**
-- 只做更新，不啟動遊戲。
+編譯成功（BUILD OK）後 commit，再跑第二批：
 
-## 改造清單（改了什麼、為什麼）
+```powershell
+git add -A
+git commit -m "stage2a: delete miHoYo Features"
+<解壓路徑>\Starward-DBOZero-stage2\apply-stage2b.bat
+git add -A
+git commit -m "stage2b: delete Core/GameInstall/Setup/Launcher"
+```
 
-1. **MainView 整頁換掉**：原版導航（啟動器/截圖/抽卡/工具箱/帳號記錄/千星奇域）+ 通行證 flyout + GameSwitcher + LauncherConfigView 全部移除，換成更新/關於兩入口與 DBO 更新卡。
-2. **保留相容空殼**：`Features/GameRecord` 仍引用 `MainView.Current.CurrentPassportUser` 與 `HypLoginAsync()`，第一階段保留回傳 null 的空實作，避免刪入口牽連編譯。UI 上沒有任何登入入口。
-3. **背景不用 AppBackground 控制項**：它綁 `CurrentGameId` 會去抓米哈遊線上背景。改用自訂圖 + 漸層預設 + `AccentColorHelper` 擷取主題色。注意 `AppBackground.Current` 之後為 null，只有已無入口的 GameLauncher/BackgroundSwitcher 會碰它，不影響主流程。
-4. **啟動流程**：`App.xaml.cs` 原本首次啟動跳 WelcomeWindow 選資料夾；改為自動用 `%LocalAppData%\Starward` 並初始化資料庫/設定，直接進更新頁，不要求選遊戲或登入。
-5. **視窗**：標題改 DBOZero 更新器；overlay/截圖熱鍵（44444/44445）改為顯示主視窗。
-6. **設定頁**：第一階段隱藏入口（`IsSettingsVisible=False`）。原 SettingPage 幾乎全是米哈遊相關設定，砍不乾淨，第二階段連同 Features 一起清；更新器需要的背景/目錄已在主畫面。
+每支 bat 會：檢查在 clone 根目錄 → git 未 commit 警告 → 依 `delete-list.txt` 刪檔 → 複製覆蓋檔（清理引用後的完整檔案）→ `dotnet build src/Starward/Starward.csproj -c Debug -p:Platform=x64` → 印結果並 pause。
 
-## 第二階段刪檔清單（先不要刪，等第一階段編譯確認）
+## 刪了什麼
 
-刪任何一塊都要同步清 `AppConfig.ServiceProvider.cs` 的 DI 註冊（約 50 個）與跨引用，建議一塊一塊刪、每塊編譯一次。
+**2a（約 312 個檔案）**：`Features` 下 Gacha、GameRecord、Passport、SelfQuery、Widget、Screenshot、PlayTime、CloudGame、GameAccount、GameSetting、Overlay、Update、RPC、UrlProtocol、GamepadControl、Codec、Setting、GameLauncher、GameSelector、GameInstall 整個目錄；Background 只保留 `AccentColorHelper.cs` + `AccentColorChangedMessage.cs`；ViewHost 的 WelcomeWindow、BlankPage 與 5 個訊息類；`GameFeatureConfig.cs`、`PageBase.cs`、`Controls/CachedImage.cs`。
 
-**米哈遊專屬、無入口後可刪：**
-`Features/Gacha`、`Features/GameRecord`、`Features/Passport`、`Features/GameSelector`、`Features/GameLauncher`、`Features/GameSetting`、`Features/GameAccount`、`Features/CloudGame`、`Features/Screenshot`、`Features/SelfQuery`、`Features/PlayTime`、`Features/Widget`、`Features/RPC`、`Features/UrlProtocol`、`Features/Overlay`、`Features/GamepadControl`、`Features/Setting`（含 HotkeyManager，MainView 已不再初始化）、`Features/Update`（Starward 自身更新）、`Features/Background` 裡的線上背景部分（AppBackground/BackgroundService/BackgroundSwitcher/BackgroundView*，保留 AccentColorHelper）、`Features/Codec`（影片背景 VP9，隨 AppBackground 一起走）、`Features/ViewHost/WelcomeWindow*`、`SystemTrayWindow*`（若不要托盤）、`src/Starward.Core/HoYoPlay`、`src/Starward.Launcher`、`src/Starward.Setup*`。
+**2b（約 416 個檔案）**：整個 `Starward.Core`、`Starward.GameInstall`、`Starward.Setup.Core`、`Starward.Setup`、`Starward.Launcher` 專案 + `Helpers/GPUInfoHelper.cs`。刪完 `src` 只剩 `Starward`、`Starward.Language`、`logo.ico`。
 
-**共用、不能直接刪：**
-`Features/Background/AccentColorHelper.cs`（主題色）、`Features/ViewHost`（MainWindow/MainView）、`Features/WindowBase.cs`、`Features/DboZero`（新邏輯）、`Helpers`、`Controls`、`Converters`、`Features/Database`（AppConfig 設定儲存還在用）、`src/Starward.GameInstall`（App 啟動有呼叫 GameFileDatabase）、`src/Starward.Language`（Lang 字串被大量保留程式碼引用，清完 Features 後再評估）。
+**保留**：主畫面（MainView/MainWindow/SystemTray）、DboZero、Database、AccentColorHelper、WindowBase、ContentDialogBase、Helpers/Controls/Converters、Language（Lang 字串仍被主視窗引用，之後再評估）。
+
+## 覆蓋檔（引用清理）
+
+兩批共用同一組最終版覆蓋檔（先套哪批都不會引用已刪型別）：
+
+- `AppConfig.ServiceProvider.cs`：DI 註冊從約 50 個清到只剩 logging/http/cache 基礎設施
+- `App.xaml.cs`：移除 Widget 通行證登入訊息、手把還原、GameFileDatabase 初始化
+- `Program.cs`：移除 rpc/playtime/startgame/url-protocol 啟動參數處理
+- `MainView.xaml.cs`：移除 Passport 相容空殼
+- `MainWindow.xaml.cs`：移除 GameStarted/StartGameAction 處理
+- `SystemTrayWindow.xaml.cs`：移除 Setting using
+- `App.xaml`：移除 GameLauncher 的 CompactCheckBoxStyle 資源字典
+- `AppConfig.Setting.cs`：只留 CloseWindowOption + 設定讀寫方法（米哈遊設定項全刪）
+- `AppConfig.Configuration.cs`：移除 GameInstall/Setup.Core 引用，InstallType enum 搬進來保留
+- `DapperSqlMapper.cs` / `DatabaseService.cs`：移除 GameRecord/GameBiz 的 Dapper handler（SQL 建表字串保留，不影響編譯，舊資料庫相容）
+- `Starward.csproj`：移除 Core/GameInstall/Setup.Core 專案引用，補 `Starward.SharpSevenZip` 套件引用（DatabaseService 備份壓縮要用，原本靠 GameInstall 專案傳遞）
+- `Starward.slnx`：只剩 Starward + Starward.Language 兩個專案
+
+## 預期結果
+
+- 畫面與 stage1 完全一樣（更新/關於兩入口、右下更新卡）。
+- 警告從 76 個大幅減少：IL2026 警告大多來自已刪的 Gacha/GameRecord/Passport 等檔案，預期剩個位數到十幾個（Database/AppConfig 的 JSON 與 TypeDescriptor 類可能還在）。把實際警告數回報給我當驗收。
+- 之後接真實更新邏輯時，DI 註冊加回 `AppConfig.ServiceProvider.cs` 的 ConfigServiceCollection。
 
 ## 編譯風險（Linux 無法編 WinUI，未編譯驗證）
 
-已做：XAML XML 解析、x:Name/Click 事件對照、括號平衡、移除入口路由殘留檢查。最可能出錯的 3 點：
+已做：刪檔清單與 repo 結構對照、刪除後引用閉包 grep（保留檔不再引用已刪命名空間）、覆蓋檔 XAML/XML 解析、C# 括號平衡、bat 純 ASCII 檢查。最可能出錯的 3 點：
 
-1. **`MainView.xaml` 的 `AccentButtonStyle` / `CustomAcrylicBrush`**：取自 App.xaml 資源，理論上存在；若報 `XamlCompiler error WMC0001` 或資源找不到，把錯誤行貼回來。
-2. **`AsRandomAccessStream()` 擴充方法**（主題色擷取）：靠 `using System.IO` 解析，與原版 ScreenshotHelper 用法相同；若報 CS1061，補 `using System.Runtime.InteropServices.WindowsRuntime;`。
-3. **`App.xaml.cs` 自動資料夾初始化**：`DatabaseService.SetDatabase` / `GameFileDatabase.SetDatabase` / `SaveConfiguration` 順序照 WelcomeWindow 原流程；若啟動閃退，看 `%LocalAppData%\Starward\log` 的 crash log 貼回來。
+1. **傳遞套件引用**：某個保留檔用了原本靠 Core/GameInstall 傳遞進來的套件（SharpSevenZip 已補）。若報 CS0246 找不到型別，把錯誤貼回來，補 PackageReference 即可。
+2. **XAML 資源**：App.xaml 的 Emoji BitmapImage 還在（Assets 套件還在，不影響）；若報 WMC0001 資源/型別找不到，貼錯誤行。
+3. **Language 專案**：Lang 字串保留原樣；若某個 Lang key 在 Designer 裡不存在會報 CS0117，貼回來改字串即可。
 
-編譯成功後你再自己 commit/push `experiment/dbozero` 分支；要我推的話說一聲。
+編譯成功後自己 commit/push `experiment/dbozero`；要我推的話說一聲。

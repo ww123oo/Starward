@@ -144,7 +144,6 @@ public sealed partial class MainWindow : WindowBase
     public override void Hide()
     {
         base.Hide();
-        WeakReferenceMessenger.Default.Send(new MainWindowStateChangedMessage { Hide = true, CurrentTime = DateTimeOffset.Now });
         GC.Collect();
     }
 
@@ -162,12 +161,6 @@ public sealed partial class MainWindow : WindowBase
             {
                 // WA_ACTIVE or WA_CLICKACTIVE
                 var now = DateTimeOffset.Now;
-                WeakReferenceMessenger.Default.Send(new MainWindowStateChangedMessage
-                {
-                    Activate = true,
-                    CurrentTime = now,
-                    LastActivatedTime = _lastActivatedTime,
-                });
                 _lastActivatedTime = now;
             }
         }
@@ -186,7 +179,6 @@ public sealed partial class MainWindow : WindowBase
             {
                 // WTS_SESSION_LOCK
                 // 锁屏，暂停视频背景
-                WeakReferenceMessenger.Default.Send(new MainWindowStateChangedMessage { SessionLock = true, CurrentTime = DateTimeOffset.Now });
             }
             else if (wParam == 0x8)
             {
@@ -202,7 +194,6 @@ public sealed partial class MainWindow : WindowBase
                 User32.DEV_BROADCAST_HDR dev = Marshal.PtrToStructure<User32.DEV_BROADCAST_HDR>(lParam);
                 if (dev.dbch_devicetype is User32.DBT_DEVTYPE.DBT_DEVTYP_VOLUME)
                 {
-                    WeakReferenceMessenger.Default.Send(new RemovableStorageDeviceChangedMessage());
                 }
             }
             else if (wParam == 0x8004)
@@ -211,7 +202,6 @@ public sealed partial class MainWindow : WindowBase
                 User32.DEV_BROADCAST_HDR dev = Marshal.PtrToStructure<User32.DEV_BROADCAST_HDR>(lParam);
                 if (dev.dbch_devicetype is User32.DBT_DEVTYPE.DBT_DEVTYP_VOLUME)
                 {
-                    WeakReferenceMessenger.Default.Send(new RemovableStorageDeviceChangedMessage());
                 }
             }
         }
