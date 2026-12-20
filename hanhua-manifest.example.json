@@ -1,0 +1,30 @@
+{
+  "_comment": "範例檔，勿直接使用：example.com 會被啟動器視為未設定。把整份漢化放到你選的主機（GitHub/鏡像/自架皆可），sha256/size 換成真值，manifest 網址填進設定卡即可。欄位說明見 MANIFEST.md。",
+  "version": "1.2.0",
+  "flavor": "zh-TW",
+  "game_version": "1.6.57",
+  "disable_auto_update": false,
+  "notes": "範例更新說明：修正若干翻譯。",
+  "files": [
+    {
+      "path": "ConfigOptions.xml",
+      "sha256": "0000000000000000000000000000000000000000000000000000000000000000",
+      "size": 1234
+    },
+    {
+      "path": "localize/Taiwan/language/example.dat",
+      "url": "files/example.dat",
+      "sha256": "1111111111111111111111111111111111111111111111111111111111111111",
+      "size": 56789
+    },
+    {
+      "path": "localize/Taiwan/example.dat",
+      "url": "https://example.com/hanhua/pack/example.zpki",
+      "sha256": "2222222222222222222222222222222222222222222222222222222222222222",
+      "size": 1048576
+    }
+  ],
+  "delete_files": [
+    "localize/Taiwan/old-example.dat"
+  ]
+}

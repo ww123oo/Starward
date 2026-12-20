@@ -864,7 +864,7 @@
                                                                    FontWeight="SemiBold"
                                                                    Foreground="{ThemeResource DboTitleBrush}"
                                                                    IsTextScaleFactorEnabled="False"
-                                                                   Text="DBOZero 更新器" />
+                                                                   Text="DBOZero-Next" />
                                                         <TextBlock x:Name="AboutVersionLine"
                                                                    Style="{StaticResource DboLabel}"
                                                                    Text="Starward 殼實驗版（experiment/dbozero）" />

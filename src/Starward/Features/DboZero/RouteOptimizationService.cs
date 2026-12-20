@@ -853,7 +853,7 @@ public static class RouteOptimizationService
         {
             using var client = RouteHttpClientFactory.Create(
                 candidate, TimeSpan.FromMilliseconds(ProbeTimeoutMs), decompression: true);
-            client.DefaultRequestHeaders.UserAgent.ParseAdd("DBOZeroUpdater/route-probe");
+            client.DefaultRequestHeaders.UserAgent.ParseAdd("DBOZero-Next/route-probe");
 
             // 第一次：暖機（建連/TLS），不計時；但連不上就直接判失敗，不打第二次。
             int firstStatus = await SendProbeOnceAsync(client, probeUrl, ct).ConfigureAwait(false);
@@ -951,7 +951,7 @@ public static class RouteOptimizationService
             linked.CancelAfter(ThroughputTimeoutMs);
             using var client = RouteHttpClientFactory.Create(
                 candidate, TimeSpan.FromMilliseconds(ThroughputTimeoutMs));
-            client.DefaultRequestHeaders.UserAgent.ParseAdd("DBOZeroUpdater/route-probe");
+            client.DefaultRequestHeaders.UserAgent.ParseAdd("DBOZero-Next/route-probe");
             using var req = new HttpRequestMessage(HttpMethod.Get, url);
             req.Headers.Range = new RangeHeaderValue(0, ThroughputSampleBytes - 1);
             var sw = Stopwatch.StartNew();

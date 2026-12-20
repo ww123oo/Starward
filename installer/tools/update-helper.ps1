@@ -1,6 +1,6 @@
 <#
 .SYNOPSIS
-  Manual recovery helper for DBOZero Updater self-update.
+  Manual recovery helper for DBOZero-Next self-update.
   The app normally updates itself (SelfUpdateService: zip via
   --apply-update, Setup exe via a generated update-helper.bat).
   Use this script only when an update was interrupted and the app
@@ -17,18 +17,18 @@
   # Apply an extracted staging folder onto the install folder:
   powershell -ExecutionPolicy Bypass -File update-helper.ps1 `
     -StagingDir "$env:LOCALAPPDATA\DBOZeroLauncher\updates\v1.7.0\staging" `
-    -TargetDir  "$env:LOCALAPPDATA\Programs\DBOZeroUpdater"
+    -TargetDir  "$env:LOCALAPPDATA\Programs\DBOZero-Next"
 #>
 [CmdletBinding()]
 param(
     [string]$StagingDir,
-    [string]$TargetDir = (Join-Path $env:LOCALAPPDATA 'Programs\DBOZeroUpdater'),
+    [string]$TargetDir = (Join-Path $env:LOCALAPPDATA 'Programs\DBOZero-Next'),
     [switch]$RestoreLatest,
     [switch]$NoRelaunch
 )
 
 $ErrorActionPreference = 'Stop'
-$ExeName = 'Starward.exe'
+$ExeName = 'DBOZero-Next.exe'
 $UpdatesRoot = Join-Path $env:LOCALAPPDATA 'DBOZeroLauncher\updates'
 
 function Copy-Tree([string]$Source, [string]$Destination) {

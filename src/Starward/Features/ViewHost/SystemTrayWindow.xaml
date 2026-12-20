@@ -18,7 +18,7 @@
                         LeftClickCommand="{x:Bind ShowMainWindowCommand}"
                         NoLeftClickDelay="True"
                         RightClickCommand="{x:Bind ShowCommand}"
-                        ToolTipText="DBOZero 更新器" />
+                        ToolTipText="DBOZero-Next" />
 
         <StackPanel Padding="8">
 

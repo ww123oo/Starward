@@ -1,4 +1,4 @@
-# DBOZero 更新器：安裝器與自更新說明（stage9）
+# DBOZero-Next：安裝器與自更新說明（stage13 改名）
 
 本包做兩件事：
 
@@ -14,7 +14,7 @@
 | `src/Starward/Features/DboZero/SelfUpdateService.cs` | 自更新服務（stage9 已整合進主畫面關於分類） |
 | （已整合） | App 攔截 `--apply-update`、MainView「檢查並安裝更新」按鈕/對話框已在 stage9 包內完成，不需手動貼片段 |
 | `installer/publish.bat` | `dotnet publish` 自包含 win-x64，產 zip＋.sha256 |
-| `installer/DBOZeroUpdater.iss` | Inno Setup 腳本（繁中、桌面/開始選單捷徑、解除安裝、保留資料） |
+| `installer/DBOZero-Next.iss` | Inno Setup 腳本（繁中、桌面/開始選單捷徑、解除安裝、保留資料） |
 | `installer/build-installer.bat` | publish＋ISCC 一鍵產 Setup exe＋.sha256 |
 | `installer/tools/update-helper.ps1` | 手動回復工具（更新中斷、程式開不起來時還原備份） |
 | `apply-stage9.bat`（包根目錄） | 把 stage9 全部檔案（含 installer\）複製進 clone 並編譯驗證 |
@@ -43,8 +43,8 @@ installer\build-installer.bat 1.7.0
 
 | 產物 | 用途 |
 |---|---|
-| `DBOZeroUpdater-Setup-1.7.0.exe`（＋`.sha256`） | 給人下載安裝的安裝器；也是自更新可用的 asset |
-| `DBOZeroUpdater-1.7.0-win-x64.zip`（＋`.sha256`） | 自更新優先使用的 asset（exe 在 zip 根層） |
+| `DBOZero-Next-Setup-1.7.0.exe`（＋`.sha256`） | 給人下載安裝的安裝器；也是自更新可用的 asset |
+| `DBOZero-Next-1.7.0-win-x64.zip`（＋`.sha256`） | 自更新優先使用的 asset（exe 在 zip 根層） |
 | `publish\win-x64\` | 資料夾版 payload（Inno 打包來源，也可直接解壓免安裝執行） |
 
 只產 payload/zip 不打包安裝器：`installer\publish.bat 1.7.0`。
@@ -64,7 +64,7 @@ installer\build-installer.bat 1.7.0
 
 ## 安裝行為（Inno）
 
-- **Per-user 安裝**到 `%LOCALAPPDATA%\Programs\DBOZeroUpdater`，不跳 UAC；
+- **Per-user 安裝**到 `%LOCALAPPDATA%\Programs\DBOZero-Next`，不跳 UAC；
   這也是自更新能原地替換檔案的前提（裝到 Program Files 會讓 zip 自更新失效）。
 - 桌面捷徑（安裝時可取消勾選）、開始選單捷徑＋解除安裝捷徑。
 - 解除安裝只移除程式檔與捷徑，**保留使用者資料**：
@@ -91,7 +91,7 @@ installer\build-installer.bat 1.7.0
       校驗大小＋SHA-256（GitHub asset digest 優先，其次 .sha256/SHA256SUMS 附檔；
       不符刪檔中止；無雜湊明示未校驗並二次確認）
   → PrepareInstall：
-      zip → 解壓 staging、驗證含 Starward.exe、寫 manifest
+      zip → 解壓 staging、驗證含 DBOZero-Next.exe、寫 manifest
       Setup exe → 產生 update-helper.bat
   → 最後確認 → LaunchInstaller → 程式關閉自身
   → helper 等舊程序結束：

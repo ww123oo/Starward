@@ -1,6 +1,6 @@
 @echo off
 setlocal EnableDelayedExpansion
-title DBOZero Updater - publish (self-contained win-x64)
+title DBOZero-Next - publish (self-contained win-x64)
 rem =====================================================================
 rem publish.bat - build the release payload for the Inno installer and
 rem for the in-app self-update zip.
@@ -22,8 +22,8 @@ rem               never used by the installer or self-update.
 rem
 rem Output:
 rem   artifacts\publish\win-x64\                 folder payload
-rem   artifacts\DBOZeroUpdater-<ver>-win-x64.zip self-update asset
-rem   artifacts\DBOZeroUpdater-<ver>-win-x64.zip.sha256
+rem   artifacts\DBOZero-Next-<ver>-win-x64.zip self-update asset
+rem   artifacts\DBOZero-Next-<ver>-win-x64.zip.sha256
 rem
 rem NUGET_PACKAGES note: if your Windows user name contains non-ASCII
 rem characters, the default NuGet cache path breaks cswinrt during
@@ -97,8 +97,8 @@ if exist "%OUTDIR%" (
 rem Remove stale release assets for this version so a failed publish
 rem never leaves an old zip that could be uploaded by mistake.
 if /I not "%MODE%"=="single" (
-  if exist "%ROOT%\artifacts\DBOZeroUpdater-%VERSION%-win-x64.zip" del /q "%ROOT%\artifacts\DBOZeroUpdater-%VERSION%-win-x64.zip"
-  if exist "%ROOT%\artifacts\DBOZeroUpdater-%VERSION%-win-x64.zip.sha256" del /q "%ROOT%\artifacts\DBOZeroUpdater-%VERSION%-win-x64.zip.sha256"
+  if exist "%ROOT%\artifacts\DBOZero-Next-%VERSION%-win-x64.zip" del /q "%ROOT%\artifacts\DBOZero-Next-%VERSION%-win-x64.zip"
+  if exist "%ROOT%\artifacts\DBOZero-Next-%VERSION%-win-x64.zip.sha256" del /q "%ROOT%\artifacts\DBOZero-Next-%VERSION%-win-x64.zip.sha256"
 )
 
 set "EXTRA="
@@ -118,13 +118,13 @@ if errorlevel 1 (
   exit /b 1
 )
 
-if not exist "%OUTDIR%\Starward.exe" (
-  echo ERROR: publish finished but Starward.exe is missing in %OUTDIR%
+if not exist "%OUTDIR%\DBOZero-Next.exe" (
+  echo ERROR: publish finished but DBOZero-Next.exe is missing in %OUTDIR%
   if not "%DBO_NOPAUSE%"=="1" pause
   exit /b 1
 )
 echo.
-echo Publish OK: %OUTDIR%\Starward.exe
+echo Publish OK: %OUTDIR%\DBOZero-Next.exe
 
 if /I "%MODE%"=="single" (
   echo Single-file output only; skipping zip packaging.
@@ -150,7 +150,7 @@ if exist "%OUTDIR%\data" (
 
 rem Zip the folder payload as the self-update asset (exe at zip root),
 rem then write the .sha256 sidecar SelfUpdateService verifies against.
-set "ZIP=%ROOT%\artifacts\DBOZeroUpdater-%VERSION%-win-x64.zip"
+set "ZIP=%ROOT%\artifacts\DBOZero-Next-%VERSION%-win-x64.zip"
 echo Packaging %ZIP% ...
 powershell -NoProfile -ExecutionPolicy Bypass -Command "Compress-Archive -Path (Get-ChildItem -LiteralPath '%OUTDIR%' | Where-Object { $_.Name -ne 'data' } | ForEach-Object { $_.FullName }) -DestinationPath '%ZIP%' -Force"
 if errorlevel 1 (
@@ -158,7 +158,7 @@ if errorlevel 1 (
   if not "%DBO_NOPAUSE%"=="1" pause
   exit /b 1
 )
-powershell -NoProfile -ExecutionPolicy Bypass -Command "$h=(Get-FileHash -Algorithm SHA256 '%ZIP%').Hash.ToLower(); Set-Content -Path '%ZIP%.sha256' -Value ($h + '  DBOZeroUpdater-%VERSION%-win-x64.zip') -Encoding ascii"
+powershell -NoProfile -ExecutionPolicy Bypass -Command "$h=(Get-FileHash -Algorithm SHA256 '%ZIP%').Hash.ToLower(); Set-Content -Path '%ZIP%.sha256' -Value ($h + '  DBOZero-Next-%VERSION%-win-x64.zip') -Encoding ascii"
 if errorlevel 1 (
   echo ERROR: Get-FileHash failed.
   if not "%DBO_NOPAUSE%"=="1" pause

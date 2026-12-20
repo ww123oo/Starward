@@ -30,7 +30,7 @@ namespace Starward.Features.DboZero;
 ///
 /// helper 設計（不用常駐外部程式）：
 /// - zip 版：解壓到 updates\&lt;tag&gt;\staging\，由「新版 staging 裡的
-///   Starward.exe --apply-update &lt;manifest.json&gt;」執行替換。它跑在
+///   DBOZero-Next.exe --apply-update &lt;manifest.json&gt;」執行替換。它跑在
 ///   安裝目錄之外，不會鎖住要被替換的檔案；App 必須在 OnLaunched
 ///   最前面呼叫 TryHandleApplyUpdateArgs，繞過單例（AppInstance）轉發
 ///   與托盤/RPC/協定邏輯（見 integration 整合片段）。
@@ -51,7 +51,7 @@ public static class SelfUpdateService
     public const string Repository = "ww123oo/DBOZero-Next"; // 公開 releases 專用倉庫（只放成品），源碼倉庫保持私人
 
     /// <summary>主程式 exe 名稱（publish 產物；zip 內必須找得到它）。</summary>
-    public const string ExeName = "Starward.exe";
+    public const string ExeName = "DBOZero-Next.exe";
 
     /// <summary>apply-update 模式參數（App.OnLaunched 最前面攔截）。</summary>
     public const string ApplyUpdateArg = "--apply-update";
@@ -198,7 +198,7 @@ public static class SelfUpdateService
     public sealed class InstallPlan
     {
         public AssetKind Kind { get; init; }
-        /// <summary>要啟動的 helper（staging 的 Starward.exe 或 update-helper.bat）。</summary>
+        /// <summary>要啟動的 helper（staging 的 DBOZero-Next.exe 或 update-helper.bat）。</summary>
         public string HelperPath { get; init; } = "";
         public string HelperArguments { get; init; } = "";
         /// <summary>helper 日誌路徑（失敗時給使用者看）。</summary>
@@ -223,7 +223,7 @@ public static class SelfUpdateService
             Timeout = Timeout.InfiniteTimeSpan,
         };
         // GitHub API 要求帶 User-Agent，否則回 403
-        client.DefaultRequestHeaders.UserAgent.ParseAdd("DBOZeroUpdater");
+        client.DefaultRequestHeaders.UserAgent.ParseAdd("DBOZero-Next");
         client.DefaultRequestHeaders.Accept.ParseAdd("application/vnd.github+json");
         client.DefaultRequestHeaders.Add("X-GitHub-Api-Version", "2022-11-28");
         return client;
@@ -474,7 +474,7 @@ public static class SelfUpdateService
 
     /// <summary>
     /// 挑可安裝 asset。命名約定（publish.bat / Inno 產出，發版請照此命名）：
-    /// DBOZeroUpdater-&lt;版本&gt;-win-x64.zip、DBOZeroUpdater-Setup-&lt;版本&gt;.exe，
+    /// DBOZero-Next-&lt;版本&gt;-win-x64.zip、DBOZero-Next-Setup-&lt;版本&gt;.exe，
     /// 可附 &lt;檔名&gt;.sha256 或 SHA256SUMS.txt。
     /// 優先序：win-x64 zip &gt; 其他 zip &gt; Setup/Installer exe。
     /// 排除：.sha256/.sig/.txt 等附檔、arm64/x86/32 位元、symbols/source。
@@ -755,7 +755,7 @@ public static class SelfUpdateService
     #region 安裝計畫（helper 啟動）
 
     /// <summary>
-    /// 準備安裝：zip 先解壓到 staging 並驗證含 Starward.exe、寫 manifest；
+    /// 準備安裝：zip 先解壓到 staging 並驗證含 DBOZero-Next.exe、寫 manifest；
     /// Setup exe 產生等待舊程序結束的 update-helper.bat。
     /// 本方法不關閉自身；UI 取得計畫並經使用者確認後呼叫 LaunchInstaller，
     /// 然後立即關閉自身（helper 會等本程序結束才替換檔案）。
@@ -969,7 +969,7 @@ public static class SelfUpdateService
         public string Tag { get; set; } = "";
         public string StagingDir { get; set; } = "";
         public string TargetDir { get; set; } = "";
-        public string ExeName { get; set; } = "Starward.exe";
+        public string ExeName { get; set; } = "DBOZero-Next.exe";
         public int ParentPid { get; set; }
         public bool RelaunchHidden { get; set; }
         public string LogPath { get; set; } = "";
@@ -1015,7 +1015,7 @@ public static class SelfUpdateService
         // 不刪任何東西。合法形狀（PrepareInstall 產生的）：
         //   StagingDir / BackupDir：updates 目錄的真子目錄；
         //   TargetDir：既有安裝目錄（不在 updates 內、非磁碟根目錄、
-        //              內含 Starward.exe）；ExeName 固定為 Starward.exe，
+        //              內含 DBOZero-Next.exe）；ExeName 固定為 DBOZero-Next.exe，
         //              不接受 manifest 指定任意 exe 來重啟。
         // 注意 helper 跑在 staging 裡，InstallDir 指的是 staging，
         // 不能拿來比對 TargetDir，故 target 以「含 exe 的既有目錄 +

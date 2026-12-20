@@ -1,6 +1,6 @@
 @echo off
 setlocal EnableDelayedExpansion
-title DBOZero Updater - build Inno Setup installer
+title DBOZero-Next - build Inno Setup installer
 rem =====================================================================
 rem build-installer.bat - publish (folder payload) + compile the Inno
 rem Setup installer in one step.
@@ -12,7 +12,7 @@ rem              Must match the GitHub Release tag you will publish.
 rem
 rem Requires Inno Setup 6.3 or newer (ISCC.exe). Download:
 rem   https://jrsoftware.org/isdl.php
-rem Output: artifacts\DBOZeroUpdater-Setup-<version>.exe (+ .sha256)
+rem Output: artifacts\DBOZero-Next-Setup-<version>.exe (+ .sha256)
 rem
 rem NUGET_PACKAGES: keep it on a pure-ASCII path (e.g. C:\NuGetPackages)
 rem when the Windows user name contains non-ASCII characters; see the
@@ -66,18 +66,18 @@ if not "!PUBLISH_RC!"=="0" (
   exit /b !PUBLISH_RC!
 )
 
-rem 2) Compile the installer. Defines feed DBOZeroUpdater.iss.
+rem 2) Compile the installer. Defines feed DBOZero-Next.iss.
 set "PAYLOAD=%ROOT%\artifacts\publish\win-x64"
 set "OUTDIR=%ROOT%\artifacts"
 rem Remove stale installer outputs first so a failed compile can never
 rem leave an old Setup exe that looks like this version's output.
-if exist "%OUTDIR%\DBOZeroUpdater-Setup-%VERSION%.exe" del /q "%OUTDIR%\DBOZeroUpdater-Setup-%VERSION%.exe"
-if exist "%OUTDIR%\DBOZeroUpdater-Setup-%VERSION%.exe.sha256" del /q "%OUTDIR%\DBOZeroUpdater-Setup-%VERSION%.exe.sha256"
+if exist "%OUTDIR%\DBOZero-Next-Setup-%VERSION%.exe" del /q "%OUTDIR%\DBOZero-Next-Setup-%VERSION%.exe"
+if exist "%OUTDIR%\DBOZero-Next-Setup-%VERSION%.exe.sha256" del /q "%OUTDIR%\DBOZero-Next-Setup-%VERSION%.exe.sha256"
 echo.
 echo Compiling installer ...
 set "COREVER=%VERSION%"
 for /f "tokens=1 delims=-" %%A in ("%VERSION%") do set "COREVER=%%A"
-"%ISCC%" /DMyAppVersion=%VERSION% /DMyVersionInfoVersion=%COREVER%.0 /DSourceDir="%PAYLOAD%" /DOutputDir="%OUTDIR%" "%~dp0DBOZeroUpdater.iss"
+"%ISCC%" /DMyAppVersion=%VERSION% /DMyVersionInfoVersion=%COREVER%.0 /DSourceDir="%PAYLOAD%" /DOutputDir="%OUTDIR%" "%~dp0DBOZero-Next.iss"
 if errorlevel 1 (
   echo.
   echo INNO COMPILE FAILED. Send the errors above to Naicha.
@@ -85,25 +85,25 @@ if errorlevel 1 (
   exit /b 1
 )
 
-set "SETUP=%OUTDIR%\DBOZeroUpdater-Setup-%VERSION%.exe"
+set "SETUP=%OUTDIR%\DBOZero-Next-Setup-%VERSION%.exe"
 if not exist "%SETUP%" (
   echo ERROR: installer exe missing: %SETUP%
   pause
   exit /b 1
 )
-powershell -NoProfile -ExecutionPolicy Bypass -Command "$h=(Get-FileHash -Algorithm SHA256 '%SETUP%').Hash.ToLower(); Set-Content -Path '%SETUP%.sha256' -Value ($h + '  DBOZeroUpdater-Setup-%VERSION%.exe') -Encoding ascii"
+powershell -NoProfile -ExecutionPolicy Bypass -Command "$h=(Get-FileHash -Algorithm SHA256 '%SETUP%').Hash.ToLower(); Set-Content -Path '%SETUP%.sha256' -Value ($h + '  DBOZero-Next-Setup-%VERSION%.exe') -Encoding ascii"
 if errorlevel 1 (
   echo ERROR: Get-FileHash failed for %SETUP%
   pause
   exit /b 1
 )
-if not exist "%OUTDIR%\DBOZeroUpdater-%VERSION%-win-x64.zip" (
-  echo ERROR: self-update zip missing: %OUTDIR%\DBOZeroUpdater-%VERSION%-win-x64.zip
+if not exist "%OUTDIR%\DBOZero-Next-%VERSION%-win-x64.zip" (
+  echo ERROR: self-update zip missing: %OUTDIR%\DBOZero-Next-%VERSION%-win-x64.zip
   pause
   exit /b 1
 )
-if not exist "%OUTDIR%\DBOZeroUpdater-%VERSION%-win-x64.zip.sha256" (
-  echo ERROR: self-update zip sha256 missing: %OUTDIR%\DBOZeroUpdater-%VERSION%-win-x64.zip.sha256
+if not exist "%OUTDIR%\DBOZero-Next-%VERSION%-win-x64.zip.sha256" (
+  echo ERROR: self-update zip sha256 missing: %OUTDIR%\DBOZero-Next-%VERSION%-win-x64.zip.sha256
   pause
   exit /b 1
 )
@@ -112,7 +112,7 @@ echo.
 echo DONE. Upload these to the GitHub Release (tag v%VERSION%):
 echo   %SETUP%
 echo   %SETUP%.sha256
-echo   %OUTDIR%\DBOZeroUpdater-%VERSION%-win-x64.zip
-echo   %OUTDIR%\DBOZeroUpdater-%VERSION%-win-x64.zip.sha256
+echo   %OUTDIR%\DBOZero-Next-%VERSION%-win-x64.zip
+echo   %OUTDIR%\DBOZero-Next-%VERSION%-win-x64.zip.sha256
 pause
 endlocal

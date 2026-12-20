@@ -136,7 +136,7 @@ public static class HanhuaOnlineService
             ".hta", ".cpl", ".ocx", ".sys", ".lnk", ".reg", ".inf",
             ".pif", ".gadget", ".application", ".xbap", ".psm1", ".psd1",
         };
-    private const string UserAgent = "DBOZeroUpdater/hanhua-online";
+    private const string UserAgent = "DBOZero-Next/hanhua-online";
 
     // ===== manifest 模型 =====
 

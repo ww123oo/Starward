@@ -162,7 +162,7 @@ public static class AnnouncementService
         {
             // stage10：自訂公告也走選定出口（proxy）；來源不重寫（非官方 host）。
             using var client = RouteHttpClientFactory.CreateForCurrentExit(CustomTimeout, decompression: true);
-            client.DefaultRequestHeaders.UserAgent.ParseAdd("DBOZeroUpdater/announcement");
+            client.DefaultRequestHeaders.UserAgent.ParseAdd("DBOZero-Next/announcement");
             using var linked = CancellationTokenSource.CreateLinkedTokenSource(ct);
             linked.CancelAfter(CustomTimeout);
             using var resp = await client.GetAsync(url, HttpCompletionOption.ResponseHeadersRead, linked.Token)

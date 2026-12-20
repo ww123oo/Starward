@@ -30,7 +30,7 @@ namespace Starward.Features.DboZero;
 public static class RouteHttpClientFactory
 {
     /// <summary>stage12：User-Agent 版本讀組件版本，不再寫死舊版號。
-    /// 格式 DBOZeroUpdater/&lt;AssemblyVersion&gt;；讀不到時 0.0.0（不假裝某個舊版）。</summary>
+    /// 格式 DBOZero-Next/&lt;AssemblyVersion&gt;；讀不到時 0.0.0（不假裝某個舊版）。</summary>
     internal static string UserAgentValue { get; } = BuildUserAgentValue();
 
     private static string BuildUserAgentValue()
@@ -38,10 +38,10 @@ public static class RouteHttpClientFactory
         try
         {
             Version? v = Assembly.GetExecutingAssembly().GetName().Version;
-            if (v != null) return "DBOZeroUpdater/" + v.ToString(3);
+            if (v != null) return "DBOZero-Next/" + v.ToString(3);
         }
         catch { }
-        return "DBOZeroUpdater/0.0.0";
+        return "DBOZero-Next/0.0.0";
     }
 
     /// <summary>依路線出口建 client。timeout=null 表示無限（下載靠停滯看門狗，與 NetClient 既有語義一致）。

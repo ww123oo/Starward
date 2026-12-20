@@ -21,7 +21,7 @@ namespace Starward.Features.DboZero;
 /// </summary>
 public static class NetClient
 {
-    /// <summary>stage12：User-Agent（DBOZeroUpdater/&lt;組件版本&gt;），由工廠統一設定，
+    /// <summary>stage12：User-Agent（DBOZero-Next/&lt;組件版本&gt;），由工廠統一設定，
     /// 不再寫死舊版號。Create() 回傳的 client 已帶此 UA。</summary>
     public static string UserAgent => RouteHttpClientFactory.UserAgentValue;
 

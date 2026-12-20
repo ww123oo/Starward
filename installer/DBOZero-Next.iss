@@ -1,17 +1,17 @@
 ﻿; =====================================================================
-; DBOZeroUpdater.iss - Inno Setup script for DBOZero Updater
+; DBOZero-Next.iss - Inno Setup script for DBOZero-Next
 ; (Starward-DBOZero fork, unpackaged WinUI 3, self-contained win-x64)
 ;
 ; Build via build-installer.bat, or manually:
 ;   ISCC /DMyAppVersion=1.7.0 /DSourceDir=<publish folder> ^
-;        /DOutputDir=<output folder> DBOZeroUpdater.iss
+;        /DOutputDir=<output folder> DBOZero-Next.iss
 ; Requires Inno Setup 6.3 or newer (x64compatible architecture value).
 ; This file is UTF-8 with BOM so the Traditional Chinese strings below
 ; compile correctly; keep the BOM if you edit it.
 ;
 ; Design notes:
 ; - Per-user install (PrivilegesRequired=lowest) into
-;   %LOCALAPPDATA%\Programs\DBOZeroUpdater: no UAC prompt, and the
+;   %LOCALAPPDATA%\Programs\DBOZero-Next: no UAC prompt, and the
 ;   in-app self-update can replace files in place. Do NOT move this
 ;   to Program Files or zip self-update will stop working.
 ; - User data lives OUTSIDE the install folder and is never touched:
@@ -45,10 +45,10 @@
   #define MyVersionInfoVersion MyAppVersion
 #endif
 
-#define MyAppName "DBOZero 更新器"
-#define MyAppExeName "Starward.exe"
-#define MyAppPublisher "DBOZero Updater"
-#define MyAppURL "https://github.com/ww123oo/DBOZero-Updater"
+#define MyAppName "DBOZero-Next"
+#define MyAppExeName "DBOZero-Next.exe"
+#define MyAppPublisher "DBOZero-Next"
+#define MyAppURL "https://github.com/ww123oo/DBOZero-Next"
 
 [Setup]
 ; AppId is the upgrade identity: NEVER change it after first release,
@@ -62,7 +62,7 @@ AppPublisherURL={#MyAppURL}
 AppSupportURL={#MyAppURL}
 AppUpdatesURL={#MyAppURL}
 VersionInfoVersion={#MyVersionInfoVersion}
-DefaultDirName={localappdata}\Programs\DBOZeroUpdater
+DefaultDirName={localappdata}\Programs\DBOZero-Next
 DefaultGroupName={#MyAppName}
 DisableProgramGroupPage=yes
 PrivilegesRequired=lowest
@@ -70,7 +70,7 @@ ArchitecturesAllowed=x64compatible
 ArchitecturesInstallIn64BitMode=x64compatible
 MinVersion=10.0.17763
 OutputDir={#OutputDir}
-OutputBaseFilename=DBOZeroUpdater-Setup-{#MyAppVersion}
+OutputBaseFilename=DBOZero-Next-Setup-{#MyAppVersion}
 Compression=lzma2/ultra64
 SolidCompression=yes
 WizardStyle=modern
@@ -97,8 +97,8 @@ Name: "chinesetraditional"; MessagesFile: "compiler:Languages\ChineseTraditional
 
 [CustomMessages]
 chinesetraditional.CreateDesktopIcon=建立桌面捷徑
-chinesetraditional.LaunchAfterInstall=立即啟動 DBOZero 更新器
-chinesetraditional.UninstallShortcut=解除安裝 DBOZero 更新器
+chinesetraditional.LaunchAfterInstall=立即啟動 DBOZero-Next
+chinesetraditional.UninstallShortcut=解除安裝 DBOZero-Next
 
 [Tasks]
 Name: "desktopicon"; Description: "{cm:CreateDesktopIcon}"; GroupDescription: "{cm:AdditionalIcons}"

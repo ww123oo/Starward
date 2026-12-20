@@ -478,7 +478,7 @@ public sealed class DboBackgroundService
             tmpPath = Path.Combine(BackgroundDirectory, ".online_download_" + Guid.NewGuid().ToString("N") + ".tmp");
 
             using var http = NetClient.Create(TimeSpan.FromSeconds(60));
-            http.DefaultRequestHeaders.UserAgent.ParseAdd("DBOZeroLauncher/1.0");
+            http.DefaultRequestHeaders.UserAgent.ParseAdd("DBOZero-Next/1.0");
             using var request = new HttpRequestMessage(HttpMethod.Get, uri);
             using var response = await http.SendAsync(
                 request, HttpCompletionOption.ResponseHeadersRead, cancellationToken)
