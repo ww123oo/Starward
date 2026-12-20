@@ -40,14 +40,17 @@
             <scv:Int32NotZeroToVisibilityConverter x:Key="Int32NotZeroToVisibilityConverter" />
 
             <!--  Custom Acrylic  -->
+            <!--  第四階段：卡片毛玻璃——深色 tint 保文字可讀，透明度讓背景透出來  -->
             <AcrylicBrush x:Key="CustomAcrylicBrush"
-                          FallbackColor="#F52C2C2C"
-                          TintColor="{ThemeResource ControlOnImageFillColorDefault}"
-                          TintOpacity="0.6" />
+                          FallbackColor="#E6141822"
+                          TintColor="#10141C"
+                          TintOpacity="0.62"
+                          TintLuminosityOpacity="0.85" />
             <AcrylicBrush x:Key="CustomOverlayAcrylicBrush"
-                          FallbackColor="#F52C2C2C"
-                          TintColor="{ThemeResource ControlOnImageFillColorDefault}"
-                          TintOpacity="0.4" />
+                          FallbackColor="#E6141822"
+                          TintColor="#10141C"
+                          TintOpacity="0.45"
+                          TintLuminosityOpacity="0.8" />
 
             <Thickness x:Key="NavigationViewBorderThickness">0</Thickness>
             <StaticResource x:Key="NavigationViewDefaultPaneBackground" ResourceKey="CustomAcrylicBrush" />

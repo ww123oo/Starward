@@ -24,6 +24,43 @@ public static partial class AppConfig
         set => SetValue(value);
     }
 
+
+    /// <summary>
+    /// DBOZero 主題鏡像（"auto" / "light" / "dark"）。
+    /// stage12 主題單一來源：權威值是 AppSettings.Theme（settings.json，
+    /// 含 auto 語義）；本 DB 值只是給 MainWindow/DboWidgetWindow 讀的鏡像，
+    /// 由 App/MainView 啟動與切換時同步寫入，讀取端（App/MainView 設定頁）
+    /// 一律讀 settings.json，不再以本值為準。預設 auto 與 settings.json 一致，
+    /// 避免 DB 無值時鏡像誤報 dark 蓋掉 auto。
+    /// </summary>
+    public static string DboTheme
+    {
+        get => GetValue("auto") ?? "auto";
+        set => SetValue(value);
+    }
+
+
+    /// <summary>
+    /// 第五階段：強調色是否跟隨系統，預設 true。
+    /// bool 以 ToString 存 "True"/"False"，TypeDescriptor BooleanConverter 可解析回來。
+    /// </summary>
+    public static bool DboAccentFollow
+    {
+        get => GetValue(true);
+        set => SetValue(value);
+    }
+
+
+    /// <summary>
+    /// 第五階段：全域熱鍵（Ctrl+Alt+D/S/U）是否啟用，預設 true。
+    /// 啟動時判斷，設定變更需重啟生效。
+    /// </summary>
+    public static bool DboHotkeyEnabled
+    {
+        get => GetValue(true);
+        set => SetValue(value);
+    }
+
     #endregion
 
 
@@ -100,19 +137,32 @@ public static partial class AppConfig
         {
             return;
         }
+        string cacheKey = $"{key}{gameId}";
+        string? val = value?.ToString();
+        bool hadCache = _settingCache.TryGetValue(cacheKey, out string? cacheValue);
+        if (hadCache && cacheValue == val)
+        {
+            return;
+        }
         try
         {
-            string cacheKey = $"{key}{gameId}";
-            string? val = value?.ToString();
-            if (_settingCache.TryGetValue(cacheKey, out string? cacheValue) && cacheValue == val)
-            {
-                return;
-            }
             _settingCache[cacheKey] = val;
             using var dapper = DatabaseService.CreateConnection();
             dapper.Execute("INSERT OR REPLACE INTO Setting (Key, GameId, Value) VALUES (@key, @gameId, @val);", new { key, gameId, val });
         }
-        catch { }
+        catch
+        {
+            // stage12：DB 寫入失敗要回滾快取，否則快取與 DB 不一致，
+            // 且下次同值 SetValue 會因快取相等直接跳過、永遠寫不進 DB。
+            if (hadCache)
+            {
+                _settingCache[cacheKey] = cacheValue;
+            }
+            else
+            {
+                _settingCache.TryRemove(cacheKey, out _);
+            }
+        }
     }
 
 
@@ -124,6 +174,12 @@ public static partial class AppConfig
             dapper.Execute("DELETE FROM Setting WHERE TRUE;");
         }
         catch { }
+        finally
+        {
+            // stage12：刪 DB 後必須清快取，否則 GetValue 繼續回舊值
+            // （重置設定後主題/熱鍵等仍是舊的，直到重啟）。
+            _settingCache.Clear();
+        }
     }
 
 

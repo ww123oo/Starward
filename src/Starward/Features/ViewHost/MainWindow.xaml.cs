@@ -4,7 +4,9 @@ using Microsoft.UI.Windowing;
 using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Controls;
 using Starward.Features.Background;
+using Starward.Features.DboZero;
 using System;
+using Microsoft.Win32;
 using System.ComponentModel;
 using System.Runtime.InteropServices;
 using Vanara.PInvoke;
@@ -35,13 +37,17 @@ public sealed partial class MainWindow : WindowBase
 
     private void InitializeMainWindow()
     {
-        Title = "DBOZero 更新器";
+        Title = DboStrings.Get(DboStrings.Keys.AboutAppName);
         AppWindow.TitleBar.ExtendsContentIntoTitleBar = true;
         AppWindow.TitleBar.IconShowOptions = IconShowOptions.ShowIconAndSystemMenu;
         AppWindow.TitleBar.PreferredHeightOption = TitleBarHeightOption.Tall;
         AppWindow.Closing += AppWindow_Closing;
         Content.KeyDown += Content_KeyDown;
         CenterInScreen(1200, 676);
+        // 第十一階段：啟動就把設定主題套到整個視窗根元素（含標題列），
+        // 不只 MainView 一頁；auto 時 RequestedTheme=Default，Windows 切深淺色
+        // 會觸發 ActualThemeChanged，標題列按鈕顏色跟著更新。
+        try { ApplyDboTheme(ThemeFromConfig()); } catch { }
         AdaptTitleBarButtonColorToActuallTheme();
         SetDragRectangles(new RectInt32(0, 0, 100000, (int)(48 * UIScale)));
         SetIcon();
@@ -50,6 +56,45 @@ public sealed partial class MainWindow : WindowBase
         {
             presenter.IsMaximizable = false;
             presenter.IsResizable = false;
+        }
+        RegisterGlobalHotkeys();
+    }
+
+
+
+    private bool _hotkeysRegistered;
+
+
+    /// <summary>
+    /// 第五階段 B：全域熱鍵 Ctrl+Alt+D 顯示/隱藏、Ctrl+Alt+U 檢查更新。
+    /// AppConfig.DboHotkeyEnabled 只在啟動（視窗建立）時判斷一次，
+    /// 設定變更需重啟程式才生效。
+    /// </summary>
+    private void RegisterGlobalHotkeys()
+    {
+        if (_hotkeysRegistered)
+        {
+            return;
+        }
+        try
+        {
+            if (!AppConfig.DboHotkeyEnabled)
+            {
+                return;
+            }
+            const uint MOD_ALT = 0x0001;
+            const uint MOD_CONTROL = 0x0002;
+            const uint MOD_NOREPEAT = 0x4000;
+            const uint VK_D = 0x44;
+            const uint VK_U = 0x55;
+            uint modifiers = MOD_CONTROL | MOD_ALT | MOD_NOREPEAT;
+            // 註冊失敗（熱鍵被其他程式占用）不崩潰，該熱鍵只是沒作用
+            RegisterHotKey(WindowHandle, 44446, modifiers, VK_D);
+            RegisterHotKey(WindowHandle, 44448, modifiers, VK_U);
+            _hotkeysRegistered = true;
+        }
+        catch
+        {
         }
     }
 
@@ -63,6 +108,9 @@ public sealed partial class MainWindow : WindowBase
             CenterInScreen(1200, 676);
         }
         base.Show();
+        // 第八階段：從托盤顯示，恢復影片背景（目前背景不是影片時自動略過）。
+        // 托盤「顯示」走 App.EnsureMainWindow() -> Show()，同樣覆蓋。
+        try { MainView.Current?.ResumeBackgroundVideoFromTray(); } catch { }
     }
 
 
@@ -72,6 +120,8 @@ public sealed partial class MainWindow : WindowBase
         CenterInScreen(1200, 676);
         User32.SetCursorPos(AppWindow.Position.X + AppWindow.Size.Width / 2, AppWindow.Position.Y + AppWindow.Size.Height / 2);
         base.Show();
+        // 第八階段：ShowByGamepad 繞過 Show() override，恢復影片背景要另外掛。
+        try { MainView.Current?.ResumeBackgroundVideoFromTray(); } catch { }
     }
 
 
@@ -117,16 +167,91 @@ public sealed partial class MainWindow : WindowBase
 
 
 
+    /// <summary>讀 Windows 應用程式深淺色設定（AppsUseLightTheme），讀不到預設深色。</summary>
+    public static ElementTheme SystemElementTheme()
+    {
+        try
+        {
+            using RegistryKey? key = Registry.CurrentUser.OpenSubKey(@"Software\Microsoft\Windows\CurrentVersion\Themes\Personalize");
+            object? value = key?.GetValue("AppsUseLightTheme");
+            if (value is int i)
+            {
+                return i == 0 ? ElementTheme.Dark : ElementTheme.Light;
+            }
+        }
+        catch { }
+        return ElementTheme.Dark;
+    }
+
+
+    private static ElementTheme ThemeFromConfig()
+    {
+        string theme = "";
+        try { theme = (AppConfig.DboTheme ?? "").Trim().ToLowerInvariant(); } catch { }
+        // auto 不能用 ElementTheme.Default：它繼承 App.RequestedTheme（預設淺色），
+        // 不是跟隨 Windows。必須自己讀系統設定解析成明確深/淺。
+        return theme switch
+        {
+            "light" => ElementTheme.Light,
+            "dark" => ElementTheme.Dark,
+            _ => SystemElementTheme(),
+        };
+    }
+
+
+    private bool _actualThemeHooked;
+
+
+    private readonly Windows.UI.ViewManagement.UISettings _uiSettings = new();
+
+
+    /// <summary>
+    /// 第十一階段：主題套到視窗根元素並更新標題列按鈕顏色，即時生效。
+    /// MainView 設定頁切換時呼叫這裡；auto（Default）時訂閱 ActualThemeChanged，
+    /// Windows 深淺色變化時標題列跟著變。
+    /// </summary>
+    public void ApplyDboTheme(ElementTheme theme)
+    {
+        if (Content is FrameworkElement root)
+        {
+            root.RequestedTheme = theme;
+            if (!_actualThemeHooked)
+            {
+                _actualThemeHooked = true;
+                root.ActualThemeChanged += (_, _) => AdaptTitleBarButtonColorToActuallTheme();
+                // auto 時 Windows 切深淺色要即時跟隨（Default 不會自己變）。
+                _uiSettings.ColorValuesChanged += (_, _) =>
+                {
+                    try
+                    {
+                        string t = (AppConfig.DboTheme ?? "").Trim().ToLowerInvariant();
+                        if (t is not ("light" or "dark"))
+                        {
+                            DispatcherQueue.TryEnqueue(() => ApplyDboTheme(SystemElementTheme()));
+                        }
+                    }
+                    catch { }
+                };
+            }
+        }
+        AdaptTitleBarButtonColorToActuallTheme();
+    }
+
+
     private void OnAccentColorChanged(object _, AccentColorChangedMessage __)
     {
         FrameworkElement ele = (FrameworkElement)Content;
+        // 第十一階段修復：舊版最後寫死還原成 Default，會把使用者選的深/淺色洗掉；
+        // 改為還原切換前的主題。
+        ElementTheme requested = ele.RequestedTheme;
         ele.RequestedTheme = ele.ActualTheme switch
         {
             ElementTheme.Light => ElementTheme.Dark,
             ElementTheme.Dark => ElementTheme.Light,
             _ => ElementTheme.Default,
         };
-        ele.RequestedTheme = ElementTheme.Default;
+        ele.RequestedTheme = requested;
+        AdaptTitleBarButtonColorToActuallTheme();
     }
 
 
@@ -143,6 +268,9 @@ public sealed partial class MainWindow : WindowBase
 
     public override void Hide()
     {
+        // 第八階段：隱藏到托盤先暫停影片背景（省電/省 CPU），顯示時由 Show() 恢復。
+        // 關閉選 Hide、Esc、熱鍵 Ctrl+Alt+D 都匯流到這裡，一個掛點全覆蓋。
+        try { MainView.Current?.PauseBackgroundVideoForTray(); } catch { }
         base.Hide();
         GC.Collect();
     }
@@ -178,11 +306,17 @@ public sealed partial class MainWindow : WindowBase
             if (wParam == 0x7)
             {
                 // WTS_SESSION_LOCK
-                // 锁屏，暂停视频背景
+                // 第八階段：鎖屏暫停影片背景
+                try { MainView.Current?.PauseBackgroundVideoForTray(); } catch { }
             }
             else if (wParam == 0x8)
             {
-                // WTS_SESSION_UNLOCK 
+                // WTS_SESSION_UNLOCK
+                // 第八階段：解鎖且視窗可見時恢復影片背景
+                if (AppWindow.IsVisible)
+                {
+                    try { MainView.Current?.ResumeBackgroundVideoFromTray(); } catch { }
+                }
             }
         }
         else if (uMsg == (uint)User32.WindowMessage.WM_DEVICECHANGE)
@@ -209,8 +343,27 @@ public sealed partial class MainWindow : WindowBase
         {
             if (wParam == 44444 || wParam == 44445)
             {
-                // 第一階段改造：米哈遊 overlay/截圖熱鍵已停用，改為顯示主視窗
+                // 第一階段改造：原版 overlay 熱鍵已停用，改為顯示主視窗
                 this.Show();
+            }
+            else if (wParam == 44446)
+            {
+                // Ctrl+Alt+D：顯示/隱藏切換
+                if (AppWindow.IsVisible)
+                {
+                    Hide();
+                }
+                else
+                {
+                    Show();
+                    Activate();
+                }
+            }
+            else if (wParam == 44448)
+            {
+                // Ctrl+Alt+U：檢查更新（MainView 處理指令）
+                App.Current.EnsureMainWindow();
+                DboShellService.RaiseCommand("check");
             }
         }
         return base.WindowSubclassProc(hWnd, uMsg, wParam, lParam, uIdSubclass, dwRefData);
@@ -221,6 +374,11 @@ public sealed partial class MainWindow : WindowBase
     [LibraryImport("wtsapi32.dll")]
     [return: MarshalAs(UnmanagedType.Bool)]
     private static partial bool WTSRegisterSessionNotification(IntPtr hWnd, int dwFlags);
+
+
+    [LibraryImport("user32.dll")]
+    [return: MarshalAs(UnmanagedType.Bool)]
+    private static partial bool RegisterHotKey(IntPtr hWnd, int id, uint fsModifiers, uint vk);
 
 
 }

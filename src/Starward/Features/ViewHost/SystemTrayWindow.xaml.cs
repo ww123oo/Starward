@@ -3,6 +3,7 @@ using CommunityToolkit.Mvvm.Input;
 using CommunityToolkit.Mvvm.Messaging;
 using Microsoft.UI.Windowing;
 using Microsoft.UI.Xaml;
+using Starward.Features.DboZero;
 using Starward.Helpers;
 using Vanara.PInvoke;
 using Windows.Foundation;
@@ -113,6 +114,47 @@ public sealed partial class SystemTrayWindow : WindowBase
     public void ShowMainWindow()
     {
         App.Current.EnsureMainWindow();
+    }
+
+
+
+    // 第五階段 B 新增托盤指令。誠實註記：本檔只有 code-behind，
+    // 托盤選單 XAML（SystemTrayWindow.xaml）若尚未綁定下列指令，
+    // 選單上不會出現對應項目，需之後在 XAML 補綁定（CheckUpdateCommand 等）才會生效。
+
+
+    [RelayCommand]
+    private void CheckUpdate()
+    {
+        App.Current.EnsureMainWindow();
+        DboShellService.RaiseCommand("check");
+        Hide();
+    }
+
+
+    [RelayCommand]
+    private void ShowTools()
+    {
+        App.Current.EnsureMainWindow();
+        DboShellService.RaiseCommand("tools");
+        Hide();
+    }
+
+
+    [RelayCommand]
+    private void ShowSettings()
+    {
+        App.Current.EnsureMainWindow();
+        DboShellService.RaiseCommand("settings");
+        Hide();
+    }
+
+
+    [RelayCommand]
+    private void ToggleWidget()
+    {
+        DboWidgetWindow.Toggle();
+        Hide();
     }
 
 

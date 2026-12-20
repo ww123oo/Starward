@@ -8,21 +8,173 @@
              x:DefaultBindMode="OneWay"
              mc:Ignorable="d">
 
-    <!--  第一階段改造：主畫面改為 DBOZero 更新頁。
-          米哈遊的遊戲選擇器／抽卡／戰績／截圖／通行證入口已從 UI 移除，
-          Features 程式碼先保留不刪（第二階段再清，見 README）。  -->
+    <!--  第五階段 A 部分：設定頁／背景切換／PlayTime／工具標題修復；第四階段改造：視覺打磨（背景場景圖、毛玻璃卡、固定橘色主按鈕、頁面淡入）；第三階段接真實更新邏輯：接真實更新邏輯（Features/DboZero 自 DBOZero-Updater
+          NoLaunch 版搬入），左導航加「工具」頁。只做更新，不啟動遊戲。  -->
+    <UserControl.Resources>
+        <!--  第十一階段：深/淺兩套 Dbo 筆刷。CustomAcrylicBrush 原靠 clone 原檔定義，
+              stage11 自帶定義（高不透明度毛玻璃底，深淺都可讀），不再依賴外部資源。  -->
+        <ResourceDictionary>
+            <ResourceDictionary.ThemeDictionaries>
+                <ResourceDictionary x:Key="Dark">
+                <AcrylicBrush x:Key="CustomAcrylicBrush" TintColor="#141B29" TintOpacity="0.55" TintLuminosityOpacity="0.75" FallbackColor="#E61B2436" />
+                <AcrylicBrush x:Key="DboCardBackgroundBrush" TintColor="#141B29" TintOpacity="0.55" TintLuminosityOpacity="0.75" FallbackColor="#E61B2436" />
+                <SolidColorBrush x:Key="DboCardBorderBrush" Color="#40FFFFFF" />
+                <SolidColorBrush x:Key="DboTitleBrush" Color="#FFFFFFFF" />
+                <SolidColorBrush x:Key="DboLabelBrush" Color="#D9FFFFFF" />
+                <SolidColorBrush x:Key="DboValueBrush" Color="#FFFFFFFF" />
+                <SolidColorBrush x:Key="DboMutedBrush" Color="#B3FFFFFF" />
+                <SolidColorBrush x:Key="DboButtonBackgroundBrush" Color="#33FFFFFF" />
+                <SolidColorBrush x:Key="DboButtonBorderBrush" Color="#40FFFFFF" />
+                <SolidColorBrush x:Key="DboButtonForegroundBrush" Color="#FFFFFFFF" />
+                <SolidColorBrush x:Key="DboPillBackgroundBrush" Color="#B30B0F16" />
+                <SolidColorBrush x:Key="DboPillBorderBrush" Color="#40FFFFFF" />
+                <SolidColorBrush x:Key="DboDividerBrush" Color="#33FFFFFF" />
+                <SolidColorBrush x:Key="DboListBackgroundBrush" Color="#660B0F16" />
+                <SolidColorBrush x:Key="DboOverlayBrush" Color="#73000000" />
+                <SolidColorBrush x:Key="ButtonBackgroundPointerOver" Color="#45FFFFFF" />
+                <SolidColorBrush x:Key="ButtonBackgroundPressed" Color="#1FFFFFFF" />
+                <SolidColorBrush x:Key="ButtonForegroundPointerOver" Color="#FFFFFFFF" />
+                <SolidColorBrush x:Key="ButtonForegroundPressed" Color="#D9FFFFFF" />
+                <SolidColorBrush x:Key="ButtonBackgroundDisabled" Color="#14FFFFFF" />
+                <SolidColorBrush x:Key="ButtonForegroundDisabled" Color="#66FFFFFF" />
+                <SolidColorBrush x:Key="ButtonBorderBrush" Color="#40FFFFFF" />
+                <SolidColorBrush x:Key="ButtonBorderBrushPointerOver" Color="#59FFFFFF" />
+                <SolidColorBrush x:Key="ButtonBorderBrushPressed" Color="#33FFFFFF" />
+                <SolidColorBrush x:Key="ButtonBorderBrushDisabled" Color="#1FFFFFFF" />
+                <LinearGradientBrush x:Key="DboScrimLeftBrush" StartPoint="0,0" EndPoint="1,0">
+                    <GradientStop Offset="0" Color="#B3000000" />
+                    <GradientStop Offset="0.45" Color="#33000000" />
+                    <GradientStop Offset="1" Color="#00000000" />
+                </LinearGradientBrush>
+                <LinearGradientBrush x:Key="DboScrimBottomBrush" StartPoint="0,0" EndPoint="0,1">
+                    <GradientStop Offset="0" Color="#00000000" />
+                    <GradientStop Offset="1" Color="#CC000000" />
+                </LinearGradientBrush>
+                <LinearGradientBrush x:Key="DboBackgroundBaseBrush" StartPoint="0,0" EndPoint="1,0">
+                    <GradientStop Offset="0" Color="#FF05070D" />
+                    <GradientStop Offset="0.55" Color="#FF0A1424" />
+                    <GradientStop Offset="1" Color="#FF1A0F0A" />
+                </LinearGradientBrush>
+                <LinearGradientBrush x:Key="DboLightVeilBrush" StartPoint="0,0" EndPoint="1,0">
+                    <GradientStop Offset="0" Color="#00000000" />
+                    <GradientStop Offset="1" Color="#00000000" />
+                </LinearGradientBrush>
+                </ResourceDictionary>
+                <ResourceDictionary x:Key="Light">
+                <SolidColorBrush x:Key="CustomAcrylicBrush" Color="#F2FFFFFF" />
+                <SolidColorBrush x:Key="DboCardBackgroundBrush" Color="#F2FFFFFF" />
+                <SolidColorBrush x:Key="DboCardBorderBrush" Color="#2E1B2436" />
+                <SolidColorBrush x:Key="DboTitleBrush" Color="#FF16202E" />
+                <SolidColorBrush x:Key="DboLabelBrush" Color="#CC2A3648" />
+                <SolidColorBrush x:Key="DboValueBrush" Color="#FF16202E" />
+                <SolidColorBrush x:Key="DboMutedBrush" Color="#992A3648" />
+                <SolidColorBrush x:Key="DboButtonBackgroundBrush" Color="#14000000" />
+                <SolidColorBrush x:Key="DboButtonBorderBrush" Color="#2E1B2436" />
+                <SolidColorBrush x:Key="DboButtonForegroundBrush" Color="#FF16202E" />
+                <SolidColorBrush x:Key="DboPillBackgroundBrush" Color="#D9FFFFFF" />
+                <SolidColorBrush x:Key="DboPillBorderBrush" Color="#2E1B2436" />
+                <SolidColorBrush x:Key="DboDividerBrush" Color="#26000000" />
+                <SolidColorBrush x:Key="DboListBackgroundBrush" Color="#80FFFFFF" />
+                <SolidColorBrush x:Key="DboOverlayBrush" Color="#66F2F5FA" />
+                <SolidColorBrush x:Key="ButtonBackgroundPointerOver" Color="#1F000000" />
+                <SolidColorBrush x:Key="ButtonBackgroundPressed" Color="#14000000" />
+                <SolidColorBrush x:Key="ButtonForegroundPointerOver" Color="#FF16202E" />
+                <SolidColorBrush x:Key="ButtonForegroundPressed" Color="#CC2A3648" />
+                <SolidColorBrush x:Key="ButtonBackgroundDisabled" Color="#0D000000" />
+                <SolidColorBrush x:Key="ButtonForegroundDisabled" Color="#66000000" />
+                <SolidColorBrush x:Key="ButtonBorderBrush" Color="#2E1B2436" />
+                <SolidColorBrush x:Key="ButtonBorderBrushPointerOver" Color="#401B2436" />
+                <SolidColorBrush x:Key="ButtonBorderBrushPressed" Color="#2E1B2436" />
+                <SolidColorBrush x:Key="ButtonBorderBrushDisabled" Color="#1A000000" />
+                <LinearGradientBrush x:Key="DboScrimLeftBrush" StartPoint="0,0" EndPoint="1,0">
+                    <GradientStop Offset="0" Color="#B8F2F5FA" />
+                    <GradientStop Offset="0.45" Color="#59F2F5FA" />
+                    <GradientStop Offset="1" Color="#00F2F5FA" />
+                </LinearGradientBrush>
+                <LinearGradientBrush x:Key="DboScrimBottomBrush" StartPoint="0,0" EndPoint="0,1">
+                    <GradientStop Offset="0" Color="#00F2F5FA" />
+                    <GradientStop Offset="1" Color="#D9F2F5FA" />
+                </LinearGradientBrush>
+                <LinearGradientBrush x:Key="DboBackgroundBaseBrush" StartPoint="0,0" EndPoint="1,0">
+                    <GradientStop Offset="0" Color="#FFF7F9FC" />
+                    <GradientStop Offset="0.55" Color="#FFEAF0F8" />
+                    <GradientStop Offset="1" Color="#FFFDF0E6" />
+                </LinearGradientBrush>
+                <LinearGradientBrush x:Key="DboLightVeilBrush" StartPoint="0,0" EndPoint="1,0">
+                    <GradientStop Offset="0" Color="#8CF2F5FA" />
+                    <GradientStop Offset="1" Color="#66F2F5FA" />
+                </LinearGradientBrush>
+                </ResourceDictionary>
+            </ResourceDictionary.ThemeDictionaries>
+        <Style x:Key="DboCard" TargetType="Border">
+            <Setter Property="Background" Value="{ThemeResource DboCardBackgroundBrush}" />
+            <Setter Property="BorderBrush" Value="{ThemeResource DboCardBorderBrush}" />
+            <Setter Property="BorderThickness" Value="1" />
+            <Setter Property="CornerRadius" Value="14" />
+            <Setter Property="Padding" Value="18" />
+            <Setter Property="Shadow" Value="{ThemeResource ThemeShadow}" />
+        </Style>
+        <Style x:Key="DboPill" TargetType="Border">
+            <Setter Property="Padding" Value="11,5,11,5" />
+            <Setter Property="Background" Value="{ThemeResource DboPillBackgroundBrush}" />
+            <Setter Property="BorderBrush" Value="{ThemeResource DboPillBorderBrush}" />
+            <Setter Property="BorderThickness" Value="1" />
+            <Setter Property="CornerRadius" Value="13" />
+        </Style>
+        <!--  一般按鈕：半透明底，hover/pressed 明顯但不搶戲（深淺兩套）  -->
+        <Style TargetType="Button" BasedOn="{StaticResource DefaultButtonStyle}">
+            <Setter Property="CornerRadius" Value="8" />
+            <Setter Property="Background" Value="{ThemeResource DboButtonBackgroundBrush}" />
+            <Setter Property="BorderBrush" Value="{ThemeResource DboButtonBorderBrush}" />
+            <Setter Property="Foreground" Value="{ThemeResource DboButtonForegroundBrush}" />
+        </Style>
+        <!--  主按鈕固定橘色漸層，不跟主題色走（深淺主題都一樣）  -->
+        <Style x:Key="DboPrimaryButton" TargetType="Button" BasedOn="{StaticResource DefaultButtonStyle}">
+            <Setter Property="CornerRadius" Value="10" />
+            <Setter Property="Foreground" Value="White" />
+            <Setter Property="BorderBrush" Value="#59FFB36B" />
+            <Setter Property="BorderThickness" Value="1" />
+            <Setter Property="Background">
+                <Setter.Value>
+                    <LinearGradientBrush StartPoint="0,0" EndPoint="1,1">
+                        <GradientStop Offset="0" Color="#F97316" />
+                        <GradientStop Offset="1" Color="#DC2626" />
+                    </LinearGradientBrush>
+                </Setter.Value>
+            </Setter>
+        </Style>
+        <Style x:Key="DboCardTitle" TargetType="TextBlock">
+            <Setter Property="FontSize" Value="14" />
+            <Setter Property="FontWeight" Value="SemiBold" />
+            <Setter Property="Foreground" Value="{ThemeResource DboTitleBrush}" />
+            <Setter Property="IsTextScaleFactorEnabled" Value="False" />
+        </Style>
+        <Style x:Key="DboLabel" TargetType="TextBlock">
+            <Setter Property="FontSize" Value="13" />
+            <Setter Property="Foreground" Value="{ThemeResource DboLabelBrush}" />
+            <Setter Property="IsTextScaleFactorEnabled" Value="False" />
+        </Style>
+        <Style x:Key="DboValue" TargetType="TextBlock">
+            <Setter Property="FontSize" Value="13" />
+            <Setter Property="Foreground" Value="{ThemeResource DboValueBrush}" />
+            <Setter Property="IsTextScaleFactorEnabled" Value="False" />
+        </Style>
+        </ResourceDictionary>
+    </UserControl.Resources>
+
     <Grid>
 
-        <!--  預設背景：深藍漸層（不使用米哈遊素材），可由「背景」按鈕換自訂圖  -->
-        <Border>
-            <Border.Background>
-                <LinearGradientBrush StartPoint="0,0" EndPoint="1,1">
-                    <GradientStop Offset="0" Color="#0B1D3A" />
-                    <GradientStop Offset="0.55" Color="#12315E" />
-                    <GradientStop Offset="1" Color="#1B4F72" />
-                </LinearGradientBrush>
-            </Border.Background>
-        </Border>
+        <!--  預設背景：深藍漸層（不使用原版遊戲素材），可由「背景」按鈕換自訂圖  -->
+        <Border Background="{ThemeResource DboBackgroundBaseBrush}" />
+        <!--  預設背景：龍徽壓暗模糊場景圖（自 logo-wide 裁切合成，無文字鋪滿）  -->
+        <Image x:Name="DefaultBackgroundImage"
+               Opacity="1"
+               Source="ms-appx:///Assets/DboZero/background-default.jpg"
+               Stretch="UniformToFill">
+            <Image.OpacityTransition>
+                <ScalarTransition Duration="0:0:0.4" />
+            </Image.OpacityTransition>
+        </Image>
         <Image x:Name="BackgroundImage"
                Opacity="0"
                Stretch="UniformToFill">
@@ -31,31 +183,33 @@
             </Image.OpacityTransition>
         </Image>
 
-        <!--  左側與底部壓暗，確保文字可讀（Starward AppBackground 的角落漸層做法）  -->
-        <Border IsHitTestVisible="False">
-            <Border.Background>
-                <LinearGradientBrush StartPoint="0,0" EndPoint="1,0">
-                    <GradientStop Offset="0" Color="#B3000000" />
-                    <GradientStop Offset="0.45" Color="#33000000" />
-                    <GradientStop Offset="1" Color="#00000000" />
-                </LinearGradientBrush>
-            </Border.Background>
-        </Border>
-        <Border VerticalAlignment="Bottom"
-                Height="280"
-                IsHitTestVisible="False">
-            <Border.Background>
-                <LinearGradientBrush StartPoint="0,0" EndPoint="0,1">
-                    <GradientStop Offset="0" Color="#00000000" />
-                    <GradientStop Offset="1" Color="#CC000000" />
-                </LinearGradientBrush>
-            </Border.Background>
-        </Border>
+        <!--  第八階段：影片背景層（循環靜音，壓暗遮罩仍在其上）  -->
+        <MediaPlayerElement x:Name="BackgroundVideo"
+                            Opacity="0"
+                            Stretch="UniformToFill"
+                            AreTransportControlsEnabled="False"
+                            IsHitTestVisible="False"
+                            AutoPlay="False">
+            <MediaPlayerElement.OpacityTransition>
+                <ScalarTransition Duration="0:0:0.4" />
+            </MediaPlayerElement.OpacityTransition>
+        </MediaPlayerElement>
 
-        <!--  左側 56px 圖示欄底（Starward 原版面）  -->
+        <!--  左側與底部壓暗，確保文字可讀  -->
+        <!--  淺色主題白霧層：深色時全透明，淺色時提亮背景圖讓深字可讀  -->
+        <Border Background="{ThemeResource DboLightVeilBrush}" IsHitTestVisible="False" />
+        <Border Background="{ThemeResource DboScrimLeftBrush}" IsHitTestVisible="False" />
+        <Border VerticalAlignment="Bottom"
+                Height="320"
+                Background="{ThemeResource DboScrimBottomBrush}"
+                IsHitTestVisible="False" />
+
+        <!--  左側 56px 圖示欄底  -->
         <Border Width="56"
                 HorizontalAlignment="Left"
-                Background="{ThemeResource CustomAcrylicBrush}" />
+                Background="{ThemeResource CustomAcrylicBrush}"
+                BorderBrush="{ThemeResource DboCardBorderBrush}"
+                BorderThickness="0,0,1,0" />
 
         <NavigationView x:Name="MainView_NavigationView"
                         CompactPaneLength="56"
@@ -71,7 +225,6 @@
 
             <NavigationView.MenuItems>
                 <NavigationViewItemSeparator />
-                <!--  更新  -->
                 <NavigationViewItem x:Name="NavigationViewItem_Update"
                                     IsSelected="True"
                                     Tag="DboUpdate"
@@ -85,7 +238,30 @@
                         </Border>
                     </NavigationViewItem.Content>
                 </NavigationViewItem>
-                <!--  關於  -->
+                <NavigationViewItem x:Name="NavigationViewItem_Tools"
+                                    Tag="DboTools"
+                                    ToolTipService.ToolTip="工具">
+                    <NavigationViewItem.Icon>
+                        <FontIcon Glyph="&#xE90F;" />
+                    </NavigationViewItem.Icon>
+                    <NavigationViewItem.Content>
+                        <Border Height="40">
+                            <TextBlock VerticalAlignment="Center" Text="工具" />
+                        </Border>
+                    </NavigationViewItem.Content>
+                </NavigationViewItem>
+                <NavigationViewItem x:Name="NavigationViewItem_Settings"
+                                    Tag="DboSettings"
+                                    ToolTipService.ToolTip="設定">
+                    <NavigationViewItem.Icon>
+                        <FontIcon Glyph="&#xE713;" />
+                    </NavigationViewItem.Icon>
+                    <NavigationViewItem.Content>
+                        <Border Height="40">
+                            <TextBlock VerticalAlignment="Center" Text="設定" />
+                        </Border>
+                    </NavigationViewItem.Content>
+                </NavigationViewItem>
                 <NavigationViewItem x:Name="NavigationViewItem_About"
                                     Tag="DboAbout"
                                     ToolTipService.ToolTip="關於">
@@ -104,41 +280,213 @@
 
                 <!--  ===== 更新頁 =====  -->
                 <Grid x:Name="UpdatePanel">
-                    <!--  左上大標題  -->
+                    <Grid.OpacityTransition>
+                        <ScalarTransition Duration="0:0:0.25" />
+                    </Grid.OpacityTransition>
+                    <!--  左上大標題 + 版本膠囊  -->
                     <StackPanel Margin="36,24,0,0"
                                 HorizontalAlignment="Left"
                                 VerticalAlignment="Top"
                                 Spacing="4">
                         <TextBlock FontSize="52"
                                    FontWeight="Bold"
-                                   Foreground="White"
+                                   Foreground="{ThemeResource DboTitleBrush}"
                                    IsTextScaleFactorEnabled="False"
                                    Text="DBOZero" />
                         <TextBlock FontSize="20"
-                                   Foreground="#D9FFFFFF"
+                                   Foreground="{ThemeResource DboLabelBrush}"
                                    IsTextScaleFactorEnabled="False"
                                    Text="Nyx 更新器" />
-                        <Border Margin="0,10,0,0"
-                                Padding="10,4,10,4"
-                                HorizontalAlignment="Left"
-                                Background="#33FFFFFF"
-                                CornerRadius="12">
-                            <TextBlock x:Name="VersionText"
-                                       FontSize="13"
-                                       Foreground="White"
-                                       IsTextScaleFactorEnabled="False"
-                                       Text="本地版本：尚未選擇遊戲目錄" />
-                        </Border>
+                        <StackPanel Margin="0,10,0,0" Orientation="Horizontal" Spacing="8">
+                            <Border Style="{StaticResource DboPill}">
+                                <TextBlock x:Name="VersionText"
+                                           FontSize="13"
+                                           Foreground="{ThemeResource DboTitleBrush}"
+                                           IsTextScaleFactorEnabled="False"
+                                           Text="本地版本：尚未選擇遊戲目錄" />
+                            </Border>
+                            <Border Style="{StaticResource DboPill}">
+                                <TextBlock x:Name="LatestVersionText"
+                                           FontSize="13"
+                                           Foreground="{ThemeResource DboTitleBrush}"
+                                           IsTextScaleFactorEnabled="False"
+                                           Text="最新版本：檢查中…" />
+                            </Border>
+                            <Border Style="{StaticResource DboPill}">
+                                <TextBlock x:Name="ArchText"
+                                           FontSize="13"
+                                           Foreground="{ThemeResource DboTitleBrush}"
+                                           IsTextScaleFactorEnabled="False"
+                                           Text="客戶端：—" />
+                            </Border>
+                            <Border Style="{StaticResource DboPill}">
+                                <TextBlock x:Name="PlayTimeText"
+                                           FontSize="13"
+                                           Foreground="{ThemeResource DboTitleBrush}"
+                                           IsTextScaleFactorEnabled="False"
+                                           Text="遊戲時間：—" />
+                            </Border>
+                        </StackPanel>
                     </StackPanel>
+
+                    <!--  第九階段：公告橫幅欄（右上，預設隱藏；抓到公告才顯示，無圖自動收起圖片區）  -->
+                    <Border x:Name="AnnouncementBanner"
+                            Width="420"
+                            Margin="0,24,36,0"
+                            HorizontalAlignment="Right"
+                            VerticalAlignment="Top"
+                            Style="{StaticResource DboCard}"
+                            Visibility="Collapsed">
+                        <StackPanel Spacing="8">
+                            <Grid ColumnSpacing="8">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="*" />
+                                    <ColumnDefinition Width="Auto" />
+                                </Grid.ColumnDefinitions>
+                                <TextBlock Style="{StaticResource DboCardTitle}" Text="公告" VerticalAlignment="Center" />
+                                <Button x:Name="AnnouncementCloseButton"
+                                        Grid.Column="1"
+                                        sh:PointerCursor.CursorShape="Hand"
+                                        Click="AnnouncementCloseButton_Click"
+                                        Content="關閉" />
+                            </Grid>
+                            <!--  自訂公告 JSON 才有圖；官方公告無 imageUrl，code-behind 保持 Collapsed  -->
+                            <Image x:Name="AnnouncementImage"
+                                   Height="120"
+                                   Stretch="UniformToFill"
+                                   Visibility="Collapsed" />
+                            <TextBlock x:Name="AnnouncementTitleText"
+                                       FontSize="15"
+                                       FontWeight="SemiBold"
+                                       Foreground="{ThemeResource DboTitleBrush}"
+                                       IsTextScaleFactorEnabled="False"
+                                       TextWrapping="Wrap" />
+                            <TextBlock x:Name="AnnouncementMetaText"
+                                       FontSize="12"
+                                       Foreground="{ThemeResource DboMutedBrush}"
+                                       IsTextScaleFactorEnabled="False"
+                                       TextTrimming="CharacterEllipsis" />
+                            <TextBlock x:Name="AnnouncementBodyText"
+                                       Style="{StaticResource DboLabel}"
+                                       MaxLines="4"
+                                       TextTrimming="CharacterEllipsis"
+                                       TextWrapping="Wrap" />
+                            <Button x:Name="AnnouncementOpenButton"
+                                    HorizontalAlignment="Left"
+                                    sh:PointerCursor.CursorShape="Hand"
+                                    Click="AnnouncementOpenButton_Click"
+                                    Content="查看"
+                                    Visibility="Collapsed" />
+                        </StackPanel>
+                    </Border>
+
+                    <!--  左下卡：伺服器狀態 + 依賴元件  -->
+                    <Border Width="420"
+                            Margin="36,0,0,112"
+                            HorizontalAlignment="Left"
+                            VerticalAlignment="Bottom"
+                            Style="{StaticResource DboCard}">
+                        <StackPanel Spacing="12">
+                            <Grid>
+                                <TextBlock Style="{StaticResource DboCardTitle}" Text="伺服器狀態" />
+                                <Button x:Name="ServerRecheckButton"
+                                        HorizontalAlignment="Right"
+                                        sh:PointerCursor.CursorShape="Hand"
+                                        Click="ServerRecheckButton_Click"
+                                        Content="重新檢查" />
+                            </Grid>
+                            <Grid ColumnSpacing="8">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="14" />
+                                    <ColumnDefinition Width="*" />
+                                    <ColumnDefinition Width="Auto" />
+                                </Grid.ColumnDefinitions>
+                                <Ellipse x:Name="ServerGameDot" Width="10" Height="10" VerticalAlignment="Center" Fill="Gray" />
+                                <TextBlock Grid.Column="1" Style="{StaticResource DboLabel}" Text="遊戲登入" />
+                                <TextBlock x:Name="ServerGameValue" Grid.Column="2" Style="{StaticResource DboValue}" Text="檢查中…" />
+                            </Grid>
+                            <Grid ColumnSpacing="8">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="14" />
+                                    <ColumnDefinition Width="*" />
+                                    <ColumnDefinition Width="Auto" />
+                                </Grid.ColumnDefinitions>
+                                <Ellipse x:Name="ServerUpdatesDot" Width="10" Height="10" VerticalAlignment="Center" Fill="Gray" />
+                                <TextBlock Grid.Column="1" Style="{StaticResource DboLabel}" Text="更新伺服器" />
+                                <TextBlock x:Name="ServerUpdatesValue" Grid.Column="2" Style="{StaticResource DboValue}" Text="檢查中…" />
+                            </Grid>
+                            <Grid ColumnSpacing="8">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="14" />
+                                    <ColumnDefinition Width="*" />
+                                    <ColumnDefinition Width="Auto" />
+                                </Grid.ColumnDefinitions>
+                                <Ellipse x:Name="ServerLauncherDot" Width="10" Height="10" VerticalAlignment="Center" Fill="Gray" />
+                                <TextBlock Grid.Column="1" Style="{StaticResource DboLabel}" Text="官方啟動器" />
+                                <TextBlock x:Name="ServerLauncherValue" Grid.Column="2" Style="{StaticResource DboValue}" Text="檢查中…" />
+                            </Grid>
+
+                            <Border Height="1" Background="{ThemeResource DboDividerBrush}" />
+
+                            <Grid>
+                                <TextBlock Style="{StaticResource DboCardTitle}" Text="依賴元件" />
+                                <Button x:Name="DepsInstallButton"
+                                        HorizontalAlignment="Right"
+                                        sh:PointerCursor.CursorShape="Hand"
+                                        Click="DepsInstallButton_Click"
+                                        Content="一鍵安裝"
+                                        IsEnabled="False" />
+                            </Grid>
+                            <Grid ColumnSpacing="8">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="14" />
+                                    <ColumnDefinition Width="*" />
+                                    <ColumnDefinition Width="Auto" />
+                                </Grid.ColumnDefinitions>
+                                <Ellipse x:Name="DepVc64Dot" Width="10" Height="10" VerticalAlignment="Center" Fill="Gray" />
+                                <TextBlock Grid.Column="1" Style="{StaticResource DboLabel}" Text="VC++ x64" />
+                                <TextBlock x:Name="DepVc64Value" Grid.Column="2" Style="{StaticResource DboValue}" Text="檢查中…" />
+                            </Grid>
+                            <Grid ColumnSpacing="8">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="14" />
+                                    <ColumnDefinition Width="*" />
+                                    <ColumnDefinition Width="Auto" />
+                                </Grid.ColumnDefinitions>
+                                <Ellipse x:Name="DepVc86Dot" Width="10" Height="10" VerticalAlignment="Center" Fill="Gray" />
+                                <TextBlock Grid.Column="1" Style="{StaticResource DboLabel}" Text="VC++ x86" />
+                                <TextBlock x:Name="DepVc86Value" Grid.Column="2" Style="{StaticResource DboValue}" Text="檢查中…" />
+                            </Grid>
+                            <Grid ColumnSpacing="8">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="14" />
+                                    <ColumnDefinition Width="*" />
+                                    <ColumnDefinition Width="Auto" />
+                                </Grid.ColumnDefinitions>
+                                <Ellipse x:Name="DepDxDot" Width="10" Height="10" VerticalAlignment="Center" Fill="Gray" />
+                                <TextBlock Grid.Column="1" Style="{StaticResource DboLabel}" Text="DirectX" />
+                                <TextBlock x:Name="DepDxValue" Grid.Column="2" Style="{StaticResource DboValue}" Text="檢查中…" />
+                            </Grid>
+                            <TextBlock x:Name="DepsStatus"
+                                       FontSize="12"
+                                       Foreground="{ThemeResource DboMutedBrush}"
+                                       IsTextScaleFactorEnabled="False"
+                                       TextWrapping="Wrap" />
+                        </StackPanel>
+                    </Border>
 
                     <!--  右下毛玻璃更新卡  -->
                     <Border Width="420"
-                            Margin="0,0,36,36"
-                            Padding="20"
+                            Margin="0,0,36,112"
+                            Padding="18"
                             HorizontalAlignment="Right"
                             VerticalAlignment="Bottom"
                             Background="{ThemeResource CustomAcrylicBrush}"
-                            CornerRadius="12">
+                            BorderBrush="{ThemeResource DboCardBorderBrush}"
+                            BorderThickness="1"
+                            CornerRadius="14"
+                            Shadow="{ThemeResource ThemeShadow}"
+                            Translation="0,0,24">
                         <StackPanel Spacing="12">
                             <TextBlock x:Name="PathText"
                                        FontSize="12"
@@ -155,13 +503,11 @@
                                 <Button x:Name="CheckUpdateButton"
                                         sh:PointerCursor.CursorShape="Hand"
                                         Click="CheckUpdateButton_Click"
-                                        Content="檢查更新"
-                                        IsEnabled="False" />
+                                        Content="檢查更新" />
                                 <Button x:Name="RepairButton"
                                         sh:PointerCursor.CursorShape="Hand"
                                         Click="RepairButton_Click"
-                                        Content="修復"
-                                        IsEnabled="False" />
+                                        Content="修復" />
                                 <Button x:Name="BackgroundButton"
                                         sh:PointerCursor.CursorShape="Hand"
                                         Click="BackgroundButton_Click"
@@ -190,14 +536,50 @@
                                            TextTrimming="CharacterEllipsis" />
                             </StackPanel>
 
+                            <!--  第九階段：預下載狀態列（有新版補丁或預下載進行中/已完成/有部分進度時顯示）  -->
+                            <StackPanel x:Name="PreDownloadPanel"
+                                        Spacing="4"
+                                        Visibility="Collapsed">
+                                <Grid>
+                                    <ProgressBar x:Name="PreDownloadProgressBar"
+                                                 Height="6"
+                                                 Maximum="100"
+                                                 Minimum="0" />
+                                    <TextBlock x:Name="PreDownloadPercentText"
+                                               HorizontalAlignment="Right"
+                                               FontSize="12"
+                                               Foreground="{ThemeResource TextFillColorSecondaryBrush}"
+                                               IsTextScaleFactorEnabled="False"
+                                               Text="" />
+                                </Grid>
+                                <TextBlock x:Name="PreDownloadText"
+                                           FontSize="12"
+                                           Foreground="{ThemeResource TextFillColorTertiaryBrush}"
+                                           IsTextScaleFactorEnabled="False"
+                                           TextWrapping="Wrap" />
+                                <StackPanel Orientation="Horizontal" Spacing="8">
+                                    <Button x:Name="PreDownloadButton"
+                                            sh:PointerCursor.CursorShape="Hand"
+                                            Click="PreDownloadButton_Click"
+                                            Content="預下載" />
+                                    <Button x:Name="PreDownloadClearButton"
+                                            sh:PointerCursor.CursorShape="Hand"
+                                            Click="PreDownloadClearButton_Click"
+                                            Content="清除預下載"
+                                            Visibility="Collapsed" />
+                                </StackPanel>
+                            </StackPanel>
+
                             <TextBlock x:Name="StatusText"
                                        FontSize="13"
                                        Foreground="{ThemeResource TextFillColorPrimaryBrush}"
                                        IsTextScaleFactorEnabled="False"
-                                       Text="選擇 DBOZero 遊戲目錄後，即可檢查更新。"
+                                       Text="正在檢查伺服器狀態…"
                                        TextWrapping="Wrap" />
 
-                            <!--  常駐大主按鈕（Starward 式），無待更新版本時停用  -->
+                            <!--  常駐大主按鈕：有更新→開始更新，更新中→取消更新  -->
+                            <TextBlock x:Name="RouteStatusText" Style="{StaticResource DboLabel}" Text="目前路線：尚未測速" TextWrapping="Wrap" />
+                            <Button x:Name="OneClickAllButton" sh:PointerCursor.CursorShape="Hand" Click="OneClickAllButton_Click" Content="一鍵全更新" />
                             <Button x:Name="UpdateButton"
                                     Height="52"
                                     HorizontalAlignment="Stretch"
@@ -207,33 +589,879 @@
                                     FontSize="18"
                                     FontWeight="SemiBold"
                                     IsEnabled="False"
-                                    Style="{ThemeResource AccentButtonStyle}">
-                                <TextBlock IsTextScaleFactorEnabled="False" Text="開始更新" />
+                                    Style="{StaticResource DboPrimaryButton}">
+                                <Button.Resources>
+                                    <LinearGradientBrush x:Key="ButtonBackgroundPointerOver" StartPoint="0,0" EndPoint="1,1">
+                                        <GradientStop Offset="0" Color="#FB923C" />
+                                        <GradientStop Offset="1" Color="#EF4444" />
+                                    </LinearGradientBrush>
+                                    <LinearGradientBrush x:Key="ButtonBackgroundPressed" StartPoint="0,0" EndPoint="1,1">
+                                        <GradientStop Offset="0" Color="#EA580C" />
+                                        <GradientStop Offset="1" Color="#B91C1C" />
+                                    </LinearGradientBrush>
+                                    <SolidColorBrush x:Key="ButtonForegroundPointerOver" Color="White" />
+                                    <SolidColorBrush x:Key="ButtonForegroundPressed" Color="#FFE8D6" />
+                                    <SolidColorBrush x:Key="ButtonBackgroundDisabled" Color="#33FFFFFF" />
+                                    <SolidColorBrush x:Key="ButtonForegroundDisabled" Color="#80FFFFFF" />
+                                    <SolidColorBrush x:Key="ButtonBorderBrushDisabled" Color="#1FFFFFFF" />
+                                </Button.Resources>
+                                <TextBlock x:Name="UpdateButtonText"
+                                           IsTextScaleFactorEnabled="False"
+                                           Text="開始更新" />
                             </Button>
                         </StackPanel>
                     </Border>
+                    <!--  第七階段：主畫面底部客戶端卡片列 + 通道列（對照原版 Starward 底部遊戲/通道選擇，適配 DBOZero）  -->
+                    <Border Margin="36,0,36,20"
+                            Padding="12,10,12,10"
+                            HorizontalAlignment="Stretch"
+                            VerticalAlignment="Bottom"
+                            Background="{ThemeResource CustomAcrylicBrush}"
+                            BorderBrush="{ThemeResource DboCardBorderBrush}"
+                            BorderThickness="1"
+                            CornerRadius="14">
+                        <Grid ColumnSpacing="16">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="Auto" />
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="Auto" />
+                            </Grid.ColumnDefinitions>
+                            <StackPanel Orientation="Horizontal" Spacing="12">
+                                <Button x:Name="ClientX64Button"
+                                        Width="160"
+                                        Height="60"
+                                        Padding="12,8,12,8"
+                                        sh:PointerCursor.CursorShape="Hand"
+                                        Click="ClientX64Button_Click">
+                                    <StackPanel Spacing="2">
+                                        <TextBlock FontSize="14" Height="20" FontWeight="SemiBold" Foreground="{ThemeResource DboTitleBrush}" IsTextScaleFactorEnabled="False" Text="DBOZero x64" />
+                                        <TextBlock x:Name="ClientX64VersionText" FontSize="12" Height="18" Foreground="{ThemeResource DboLabelBrush}" IsTextScaleFactorEnabled="False" Text="—" />
+                                    </StackPanel>
+                                </Button>
+                                <Button x:Name="ClientX32Button"
+                                        Width="160"
+                                        Height="60"
+                                        Padding="12,8,12,8"
+                                        sh:PointerCursor.CursorShape="Hand"
+                                        Click="ClientX32Button_Click">
+                                    <StackPanel Spacing="2">
+                                        <TextBlock FontSize="14" Height="20" FontWeight="SemiBold" Foreground="{ThemeResource DboTitleBrush}" IsTextScaleFactorEnabled="False" Text="DBOZero x32" />
+                                        <TextBlock x:Name="ClientX32VersionText" FontSize="12" Height="18" Foreground="{ThemeResource DboLabelBrush}" IsTextScaleFactorEnabled="False" Text="—" />
+                                    </StackPanel>
+                                </Button>
+                                <Button x:Name="OfficialLauncherButton"
+                                        Width="160"
+                                        Height="60"
+                                        Padding="12,8,12,8"
+                                        sh:PointerCursor.CursorShape="Hand"
+                                        Click="OfficialLauncherButton_Click">
+                                    <StackPanel Spacing="2">
+                                        <TextBlock FontSize="14" Height="20" FontWeight="SemiBold" Foreground="{ThemeResource DboTitleBrush}" IsTextScaleFactorEnabled="False" Text="官方啟動器" />
+                                        <TextBlock x:Name="OfficialLauncherVersionText" FontSize="12" Height="18" Foreground="{ThemeResource DboLabelBrush}" IsTextScaleFactorEnabled="False" Text="檢查中…" />
+                                    </StackPanel>
+                                </Button>
+                            </StackPanel>
+                            <TextBlock x:Name="ClientBarStatusText"
+                                       Grid.Column="1"
+                                       VerticalAlignment="Center"
+                                       FontSize="12"
+                                       Foreground="{ThemeResource DboLabelBrush}"
+                                       IsTextScaleFactorEnabled="False"
+                                       TextWrapping="Wrap" />
+                            <StackPanel Grid.Column="2" VerticalAlignment="Center" Orientation="Horizontal" Spacing="8">
+                                <Button x:Name="ChannelOfficialButton"
+                                        sh:PointerCursor.CursorShape="Hand"
+                                        Click="ChannelOfficialButton_Click"
+                                        Content="官方通道" />
+                                <Button x:Name="ChannelMirrorButton"
+                                        sh:PointerCursor.CursorShape="Hand"
+                                        Click="ChannelMirrorButton_Click"
+                                        Content="自訂鏡像" />
+                                <Button x:Name="ChannelMoreButton"
+                                        sh:PointerCursor.CursorShape="Hand"
+                                        Click="ChannelMoreButton_Click"
+                                        Content="更多…" />
+                            </StackPanel>
+                        </Grid>
+                    </Border>
                 </Grid>
 
-                <!--  ===== 關於頁 =====  -->
-                <Grid x:Name="AboutPanel" Visibility="Collapsed">
-                    <StackPanel Margin="36,24,36,0"
-                                HorizontalAlignment="Left"
-                                VerticalAlignment="Top"
-                                Spacing="10">
-                        <TextBlock FontSize="36"
+                <!--  ===== 工具頁 =====  -->
+                <Grid x:Name="ToolsPanel" Visibility="Collapsed">
+                    <Grid.OpacityTransition>
+                        <ScalarTransition Duration="0:0:0.25" />
+                    </Grid.OpacityTransition>
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto" />
+                        <RowDefinition Height="*" />
+                    </Grid.RowDefinitions>
+                    <!--  標題固定頂部，不隨 ScrollViewer 捲動（第五階段修復標題不顯示）  -->
+                    <StackPanel Grid.Row="0" Margin="36,16,36,0" Spacing="4">
+                        <TextBlock Margin="0,4,0,0"
+                                   FontSize="36"
                                    FontWeight="Bold"
-                                   Foreground="White"
+                                   Foreground="{ThemeResource DboTitleBrush}"
                                    IsTextScaleFactorEnabled="False"
-                                   Text="關於" />
-                        <TextBlock FontSize="15"
-                                   Foreground="#E6FFFFFF"
+                                   LineHeight="48"
+                                   LineStackingStrategy="BlockLineHeight"
+                                   Padding="0,4,0,0"
+                                   Text="工具" />
+                        <TextBlock x:Name="ToolsStatusText"
+                                   FontSize="13"
+                                   Foreground="{ThemeResource DboLabelBrush}"
                                    IsTextScaleFactorEnabled="False"
-                                   TextWrapping="Wrap">
-                            DBOZero Nyx 更新器（實驗分支 experiment/dbozero 第一階段）。<LineBreak />
-                            只做更新，不啟動遊戲。介面基於 Starward（MIT，Scighost），<LineBreak />
-                            更新邏輯來自 DBOZero-Updater，目前為假資料流程，尚未接真實更新伺服器。
-                        </TextBlock>
+                                   Text="選擇工具執行，狀態會顯示在這裡。"
+                                   TextWrapping="Wrap" />
                     </StackPanel>
+                    <ScrollViewer Grid.Row="1" Margin="36,12,36,36" Padding="0,0,12,0"
+                                  HorizontalScrollBarVisibility="Disabled"
+                                  VerticalScrollBarVisibility="Auto">
+                        <StackPanel Spacing="12">
+
+                            <Grid ColumnSpacing="12" RowSpacing="12">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="*" />
+                                    <ColumnDefinition Width="*" />
+                                </Grid.ColumnDefinitions>
+                                <Grid.RowDefinitions>
+                                    <RowDefinition Height="Auto" />
+                                    <RowDefinition Height="Auto" />
+                                    <RowDefinition Height="Auto" />
+                                    <RowDefinition Height="Auto" />
+                                </Grid.RowDefinitions>
+
+                                <Border Grid.Row="0" Grid.Column="0" Style="{StaticResource DboCard}">
+                                    <StackPanel Spacing="8">
+                                        <TextBlock Style="{StaticResource DboCardTitle}" Text="01 修復遊戲檔案" />
+                                        <TextBlock x:Name="ToolRepairStatus" Style="{StaticResource DboLabel}" TextWrapping="Wrap" />
+                                        <Button x:Name="ToolRepairButton" sh:PointerCursor.CursorShape="Hand" Click="ToolRepairButton_Click" Content="執行修復" />
+                                    </StackPanel>
+                                </Border>
+                                <Border Grid.Row="0" Grid.Column="1" Style="{StaticResource DboCard}">
+                                    <StackPanel Spacing="8">
+                                        <TextBlock Style="{StaticResource DboCardTitle}" Text="02 清除快取" />
+                                        <TextBlock x:Name="ToolCacheStatus" Style="{StaticResource DboLabel}" TextWrapping="Wrap" />
+                                        <Button x:Name="ToolClearCacheButton" sh:PointerCursor.CursorShape="Hand" Click="ToolClearCacheButton_Click" Content="清除快取" />
+                                    </StackPanel>
+                                </Border>
+                                <Border Grid.Row="1" Grid.Column="0" Style="{StaticResource DboCard}">
+                                    <StackPanel Spacing="8">
+                                        <TextBlock Style="{StaticResource DboCardTitle}" Text="03 檢查遊戲元件" />
+                                        <TextBlock x:Name="ToolDepsStatus" Style="{StaticResource DboLabel}" TextWrapping="Wrap" />
+                                        <Button x:Name="ToolCheckComponentsButton" sh:PointerCursor.CursorShape="Hand" Click="ToolCheckComponentsButton_Click" Content="檢查元件" />
+                                    </StackPanel>
+                                </Border>
+                                <Border Grid.Row="1" Grid.Column="1" Style="{StaticResource DboCard}">
+                                    <StackPanel Spacing="8">
+                                        <TextBlock Style="{StaticResource DboCardTitle}" Text="04 驗證遊戲檔案" />
+                                        <TextBlock x:Name="ToolVerifyStatus" Style="{StaticResource DboLabel}" TextWrapping="Wrap" />
+                                        <Button x:Name="ToolVerifyButton" sh:PointerCursor.CursorShape="Hand" Click="ToolVerifyButton_Click" Content="驗證檔案" />
+                                    </StackPanel>
+                                </Border>
+                                <Border Grid.Row="2" Grid.Column="0" Style="{StaticResource DboCard}">
+                                    <StackPanel Spacing="8">
+                                        <TextBlock Style="{StaticResource DboCardTitle}" Text="05 套用漢化" />
+                                        <TextBlock x:Name="ToolHanhuaStatus" Style="{StaticResource DboLabel}" TextWrapping="Wrap" />
+                                        <Button x:Name="ToolHanhuaButton" sh:PointerCursor.CursorShape="Hand" Click="ToolHanhuaButton_Click" Content="套用／還原漢化" />
+                                    </StackPanel>
+                                </Border>
+                                <Border Grid.Row="2" Grid.Column="1" Style="{StaticResource DboCard}">
+                                    <StackPanel Spacing="8">
+                                        <TextBlock Style="{StaticResource DboCardTitle}" Text="06 網路優化 QoS（需管理員）" />
+                                        <TextBlock x:Name="ToolQosStatus" Style="{StaticResource DboLabel}" TextWrapping="Wrap" />
+                                        <Button x:Name="ToolQosButton" sh:PointerCursor.CursorShape="Hand" Click="ToolQosButton_Click" Content="套用／還原" />
+                                    </StackPanel>
+                                </Border>
+                                <Border Grid.Row="3" Grid.Column="0" Style="{StaticResource DboCard}">
+                                    <StackPanel Spacing="8">
+                                        <TextBlock Style="{StaticResource DboCardTitle}" Text="07 WiFi 優化（需管理員）" />
+                                        <TextBlock x:Name="ToolWifiStatus" Style="{StaticResource DboLabel}" TextWrapping="Wrap" />
+                                        <Button x:Name="ToolWifiButton" sh:PointerCursor.CursorShape="Hand" Click="ToolWifiButton_Click" Content="套用／還原" />
+                                    </StackPanel>
+                                </Border>
+                                <Border Grid.Row="3" Grid.Column="1" Style="{StaticResource DboCard}">
+                                    <StackPanel Spacing="8">
+                                        <TextBlock Style="{StaticResource DboCardTitle}" Text="08 熱點優化（需管理員）" />
+                                        <TextBlock x:Name="ToolHotspotStatus" Style="{StaticResource DboLabel}" TextWrapping="Wrap" />
+                                        <Button x:Name="ToolHotspotButton" sh:PointerCursor.CursorShape="Hand" Click="ToolHotspotButton_Click" Content="套用／還原" />
+                                    </StackPanel>
+                                </Border>
+                            </Grid>
+                        </StackPanel>
+                    </ScrollViewer>
+                </Grid>
+
+
+
+                <!--  ===== 設定頁（第七階段：原版 Starward 左側分類欄版面） =====  -->
+                <Grid x:Name="SettingsPanel" Visibility="Collapsed">
+                    <Grid.OpacityTransition>
+                        <ScalarTransition Duration="0:0:0.25" />
+                    </Grid.OpacityTransition>
+                    <!--  背景壓暗，確保分類欄與內容可讀  -->
+                    <Border Background="{ThemeResource DboOverlayBrush}" IsHitTestVisible="False" />
+                    <Grid Margin="36,16,36,36" RowSpacing="12">
+                        <Grid.RowDefinitions>
+                            <RowDefinition Height="Auto" />
+                            <RowDefinition Height="*" />
+                        </Grid.RowDefinitions>
+                        <StackPanel Grid.Row="0" Spacing="4">
+                            <TextBlock Margin="0,4,0,0"
+                                       FontSize="36"
+                                       FontWeight="Bold"
+                                       Foreground="{ThemeResource DboTitleBrush}"
+                                       IsTextScaleFactorEnabled="False"
+                                       LineHeight="48"
+                                       LineStackingStrategy="BlockLineHeight"
+                                       Padding="0,4,0,0"
+                                       Text="設定" />
+                            <TextBlock x:Name="SettingsStatusText"
+                                       FontSize="13"
+                                       Foreground="{ThemeResource DboLabelBrush}"
+                                       IsTextScaleFactorEnabled="False"
+                                       Text="大部分設定變更後立即儲存；下載設定請按「儲存下載設定」。"
+                                       TextWrapping="Wrap" />
+                        </StackPanel>
+                        <Grid Grid.Row="1" ColumnSpacing="16">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="200" />
+                                <ColumnDefinition Width="*" />
+                            </Grid.ColumnDefinitions>
+                            <!--  左側分類欄  -->
+                            <Border Padding="8" VerticalAlignment="Stretch" Style="{StaticResource DboCard}">
+                                <ListView x:Name="SettingsCategoryList"
+                                          Background="Transparent"
+                                          Foreground="{ThemeResource DboTitleBrush}"
+                                          SelectionChanged="SettingsCategoryList_SelectionChanged"
+                                          SelectionMode="Single">
+                                    <ListViewItem Content="關於" Tag="About" />
+                                    <ListViewItem Content="一般" Tag="General" />
+                                    <ListViewItem Content="下載" Tag="Download" />
+                                    <ListViewItem Content="檔案管理" Tag="Files" />
+                                    <ListViewItem Content="鍵盤快捷鍵" Tag="Hotkeys" />
+                                    <ListViewItem Content="進階" Tag="Advanced" />
+                                    <ListViewItem Content="工具箱" Tag="Toolbox" />
+                                    <ListViewItem Content="遊戲圖形" Tag="Graphics" />
+                                </ListView>
+                            </Border>
+                            <!--  右側內容  -->
+                            <ScrollViewer Grid.Column="1" Padding="0,0,12,0"
+                                          HorizontalScrollBarVisibility="Disabled"
+                                          VerticalScrollBarVisibility="Auto">
+                                <StackPanel Spacing="12">
+
+                                    <!--  ===== 分類：關於 =====  -->
+                                    <StackPanel x:Name="SettingsCatAbout" Spacing="12">
+                                        <Border Style="{StaticResource DboCard}">
+                                            <StackPanel Spacing="12">
+                                                <StackPanel Orientation="Horizontal" Spacing="14">
+                                                    <Image x:Name="AboutLogo"
+                                                           Width="64"
+                                                           Height="64"
+                                                           Stretch="Uniform" />
+                                                    <StackPanel VerticalAlignment="Center" Spacing="2">
+                                                        <TextBlock FontSize="20"
+                                                                   FontWeight="SemiBold"
+                                                                   Foreground="{ThemeResource DboTitleBrush}"
+                                                                   IsTextScaleFactorEnabled="False"
+                                                                   Text="DBOZero 更新器" />
+                                                        <TextBlock x:Name="AboutVersionLine"
+                                                                   Style="{StaticResource DboLabel}"
+                                                                   Text="Starward 殼實驗版（experiment/dbozero）" />
+                                                    </StackPanel>
+                                                </StackPanel>
+                                                <TextBlock Style="{StaticResource DboLabel}" TextWrapping="Wrap">
+                                                    只做更新，不啟動遊戲。更新邏輯來自 DBOZero-Updater（原作者 ryox2 的 Launcher Zero 衍生），介面基於 Starward（MIT 授權，Scighost）。
+                                                </TextBlock>
+                                                <Grid ColumnSpacing="12" RowSpacing="6">
+                                                    <Grid.ColumnDefinitions>
+                                                        <ColumnDefinition Width="110" />
+                                                        <ColumnDefinition Width="*" />
+                                                    </Grid.ColumnDefinitions>
+                                                    <Grid.RowDefinitions>
+                                                        <RowDefinition Height="Auto" />
+                                                        <RowDefinition Height="Auto" />
+                                                        <RowDefinition Height="Auto" />
+                                                    </Grid.RowDefinitions>
+                                                    <TextBlock Grid.Row="0" Grid.Column="0" Style="{StaticResource DboLabel}" Text="官方啟動器" />
+                                                    <TextBlock x:Name="AboutEngineLine" Grid.Row="0" Grid.Column="1" Style="{StaticResource DboValue}" Text="檢查中…" />
+                                                    <TextBlock Grid.Row="1" Grid.Column="0" Style="{StaticResource DboLabel}" Text="作者" />
+                                                    <TextBlock Grid.Row="1" Grid.Column="1" Style="{StaticResource DboValue}" Text="小白" />
+                                                    <TextBlock Grid.Row="2" Grid.Column="0" Style="{StaticResource DboLabel}" Text="官方網站" />
+                                                    <HyperlinkButton x:Name="AboutSiteLink"
+                                                                     Grid.Row="2"
+                                                                     Grid.Column="1"
+                                                                     Padding="0"
+                                                                     sh:PointerCursor.CursorShape="Hand"
+                                                                     Click="AboutSiteLink_Click"
+                                                                     Content="dbozero.com" />
+                                                </Grid>
+                                                <Border Height="1" Background="{ThemeResource DboDividerBrush}" />
+                                                <Grid ColumnSpacing="12">
+                                                    <Grid.ColumnDefinitions>
+                                                        <ColumnDefinition Width="220" />
+                                                        <ColumnDefinition Width="*" />
+                                                    </Grid.ColumnDefinitions>
+                                                    <TextBlock VerticalAlignment="Center" Style="{StaticResource DboLabel}" Text="預覽版更新通道" />
+                                                    <ToggleSwitch x:Name="PreviewChannelToggle" Grid.Column="1" OffContent="關" OnContent="開" Toggled="PreviewChannelToggle_Toggled" />
+                                                </Grid>
+                                                <TextBlock Style="{StaticResource DboLabel}" Text="開啟後檢查更新會包含 GitHub 預覽版（prerelease）；關閉時只查正式版。發現新版後會先詢問，再下載、校驗並安裝。若儲存庫為私人且未提供存取權杖，將誠實顯示查不到發布版。" TextWrapping="Wrap" />
+                                                <StackPanel Orientation="Horizontal" Spacing="8">
+                                                    <Button x:Name="SelfUpdateButton" sh:PointerCursor.CursorShape="Hand" Click="SelfUpdateButton_Click" Content="檢查並安裝更新" />
+                                                    <Button x:Name="SelfUpdateCancelButton" sh:PointerCursor.CursorShape="Hand" Click="SelfUpdateCancelButton_Click" Content="取消下載" Visibility="Collapsed" />
+                                                    <HyperlinkButton x:Name="AboutGithubLink" sh:PointerCursor.CursorShape="Hand" Click="AboutGithubLink_Click" Content="GitHub：ww123oo/DBOZero-Next" />
+                                                    <HyperlinkButton x:Name="AboutStarwardLink" sh:PointerCursor.CursorShape="Hand" Click="AboutStarwardLink_Click" Content="致謝：Starward 項目主頁" />
+                                                </StackPanel>
+                                                <ProgressBar x:Name="SelfUpdateProgress" Minimum="0" Maximum="100" Value="0" Visibility="Collapsed" />
+                                                <TextBlock x:Name="SelfUpdateStatusText" Style="{StaticResource DboLabel}" TextWrapping="Wrap" />
+                                            </StackPanel>
+                                        </Border>
+                                    </StackPanel>
+
+                                    <!--  ===== 分類：一般 =====  -->
+                                    <StackPanel x:Name="SettingsCatGeneral" Spacing="12" Visibility="Collapsed">
+                                        <Border Style="{StaticResource DboCard}">
+                                            <StackPanel Spacing="12">
+                                                <TextBlock Style="{StaticResource DboCardTitle}" Text="一般" />
+                                                <Grid ColumnSpacing="12">
+                                                    <Grid.ColumnDefinitions>
+                                                        <ColumnDefinition Width="220" />
+                                                        <ColumnDefinition Width="*" />
+                                                    </Grid.ColumnDefinitions>
+                                                    <TextBlock VerticalAlignment="Center" Style="{StaticResource DboLabel}" Text="語言" />
+                                                    <ComboBox x:Name="LanguageComboBox" Grid.Column="1" MinWidth="220" HorizontalAlignment="Left" SelectionChanged="LanguageComboBox_SelectionChanged">
+                                                        <ComboBoxItem Content="跟隨系統" Tag="auto" />
+                                                        <ComboBoxItem Content="繁體中文" Tag="zh-TW" />
+                                                        <ComboBoxItem Content="简体中文" Tag="zh-CN" />
+                                                        <ComboBoxItem Content="English" Tag="en" />
+                                                    </ComboBox>
+                                                </Grid>
+                                                <TextBlock x:Name="LanguageHintText" Style="{StaticResource DboLabel}" Text="語言設定儲存後立即生效（繁體中文／簡體中文／English），不用重新啟動；「跟隨系統」依 Windows 顯示語言決定。" TextWrapping="Wrap" />
+                                                <Grid ColumnSpacing="12">
+                                                    <Grid.ColumnDefinitions>
+                                                        <ColumnDefinition Width="220" />
+                                                        <ColumnDefinition Width="*" />
+                                                    </Grid.ColumnDefinitions>
+                                                    <TextBlock VerticalAlignment="Center" Style="{StaticResource DboLabel}" Text="主題" />
+                                                    <ComboBox x:Name="ThemeComboBox" Grid.Column="1" MinWidth="220" HorizontalAlignment="Left" SelectionChanged="ThemeComboBox_SelectionChanged">
+                                                        <ComboBoxItem Content="深色" Tag="dark" />
+                                                        <ComboBoxItem Content="淺色" Tag="light" />
+                                                        <ComboBoxItem Content="跟隨系統" Tag="auto" />
+                                                    </ComboBox>
+                                                </Grid>
+                                                <TextBlock Style="{StaticResource DboLabel}" Text="切換立即生效：卡片、文字、控制項與標題列一起變；淺色時背景會加白霧提亮。「跟隨系統」依 Windows 深淺色自動切換。" TextWrapping="Wrap" />
+                                            </StackPanel>
+                                        </Border>
+                                        <Border Style="{StaticResource DboCard}">
+                                            <StackPanel Spacing="12">
+                                                <TextBlock Style="{StaticResource DboCardTitle}" Text="關閉視窗時" />
+                                                <RadioButton x:Name="CloseHideRadio" Content="最小化到系統匣（工作列托盤）" Foreground="{ThemeResource DboTitleBrush}" GroupName="CloseWindowOption" Tag="hide" Checked="CloseWindowRadio_Checked" />
+                                                <RadioButton x:Name="CloseExitRadio" Content="完全退出" Foreground="{ThemeResource DboTitleBrush}" GroupName="CloseWindowOption" Tag="exit" Checked="CloseWindowRadio_Checked" />
+                                                <RadioButton x:Name="CloseAskRadio" Content="每次詢問" Foreground="{ThemeResource DboTitleBrush}" GroupName="CloseWindowOption" Tag="ask" Checked="CloseWindowRadio_Checked" />
+                                                <Grid ColumnSpacing="12">
+                                                    <Grid.ColumnDefinitions>
+                                                        <ColumnDefinition Width="220" />
+                                                        <ColumnDefinition Width="*" />
+                                                    </Grid.ColumnDefinitions>
+                                                    <TextBlock VerticalAlignment="Center" Style="{StaticResource DboLabel}" Text="最小化到托盤" />
+                                                    <ToggleSwitch x:Name="MinimizeToTrayToggle" Grid.Column="1" OffContent="關" OnContent="開" Toggled="MinimizeToTrayToggle_Toggled" />
+                                                </Grid>
+                                            </StackPanel>
+                                        </Border>
+                                        <Border Style="{StaticResource DboCard}">
+                                            <StackPanel Spacing="12">
+                                                <TextBlock Style="{StaticResource DboCardTitle}" Text="透明度與動畫效果" />
+                                                <TextBlock Style="{StaticResource DboLabel}" Text="毛玻璃與淡入動畫受 Windows 透明效果／動畫效果設定影響；若介面看起來不透明或沒有動畫，請到 Windows 設定開啟。" TextWrapping="Wrap" />
+                                                <StackPanel Orientation="Horizontal" Spacing="8">
+                                                    <Button x:Name="OpenPersonalizationButton" sh:PointerCursor.CursorShape="Hand" Click="OpenPersonalizationButton_Click" Content="開啟 Windows 個人化設定" />
+                                                    <Button x:Name="OpenEaseOfAccessButton" sh:PointerCursor.CursorShape="Hand" Click="OpenEaseOfAccessButton_Click" Content="開啟協助工具（動畫效果）" />
+                                                </StackPanel>
+                                            </StackPanel>
+                                        </Border>
+                                    </StackPanel>
+
+                                    <!--  ===== 分類：下載 =====  -->
+                                    <StackPanel x:Name="SettingsCatDownload" Spacing="12" Visibility="Collapsed">
+                                        <Border Style="{StaticResource DboCard}">
+                                            <StackPanel Spacing="12">
+                                                <TextBlock Style="{StaticResource DboCardTitle}" Text="下載" />
+                                                <Grid ColumnSpacing="12">
+                                                    <Grid.ColumnDefinitions>
+                                                        <ColumnDefinition Width="220" />
+                                                        <ColumnDefinition Width="*" />
+                                                    </Grid.ColumnDefinitions>
+                                                    <TextBlock VerticalAlignment="Center" Style="{StaticResource DboLabel}" Text="速度限制（KB/s）" />
+                                                    <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="8">
+                                                        <TextBox x:Name="DownloadSpeedLimitTextBox" Width="160" PlaceholderText="0 = 不限速" />
+                                                        <Button x:Name="DownloadSpeedLimitButton" sh:PointerCursor.CursorShape="Hand" Click="DownloadSpeedLimitButton_Click" Content="確定" />
+                                                    </StackPanel>
+                                                </Grid>
+                                                <TextBlock Style="{StaticResource DboLabel}" Text="0 表示不限速。限速已生效：所有下載（更新、修復、官方啟動器、必要元件等）合計不超過此值，下載中修改也會即時生效。" TextWrapping="Wrap" />
+                                                <Border Height="1" Background="{ThemeResource DboDividerBrush}" />
+                                                <Grid ColumnSpacing="12">
+                                                    <Grid.ColumnDefinitions>
+                                                        <ColumnDefinition Width="220" />
+                                                        <ColumnDefinition Width="*" />
+                                                    </Grid.ColumnDefinitions>
+                                                    <TextBlock VerticalAlignment="Center" Style="{StaticResource DboLabel}" Text="下載來源" />
+                                                    <ComboBox x:Name="DownloadSourceModeComboBox" Grid.Column="1" MinWidth="220" HorizontalAlignment="Left">
+                                                        <ComboBoxItem Content="官方" Tag="official" />
+                                                        <ComboBoxItem Content="自訂鏡像" Tag="mirror" />
+                                                    </ComboBox>
+                                                </Grid>
+                                                <Grid ColumnSpacing="12">
+                                                    <Grid.ColumnDefinitions>
+                                                        <ColumnDefinition Width="220" />
+                                                        <ColumnDefinition Width="*" />
+                                                    </Grid.ColumnDefinitions>
+                                                    <TextBlock VerticalAlignment="Center" Style="{StaticResource DboLabel}" Text="鏡像基址" />
+                                                    <TextBox x:Name="DownloadSourceTextBox" Grid.Column="1" PlaceholderText="留空使用官方來源；自訂鏡像基址填這裡" />
+                                                </Grid>
+                                                <Grid ColumnSpacing="12">
+                                                    <Grid.ColumnDefinitions>
+                                                        <ColumnDefinition Width="220" />
+                                                        <ColumnDefinition Width="*" />
+                                                    </Grid.ColumnDefinitions>
+                                                    <TextBlock VerticalAlignment="Top" Style="{StaticResource DboLabel}" Text="多線路（每行一個）" />
+                                                    <TextBox x:Name="DownloadMirrorsTextBox" Grid.Column="1" Height="84" AcceptsReturn="True" PlaceholderText="每行一個鏡像基址，留空即可" TextWrapping="Wrap" />
+                                                </Grid>
+                                                <Grid ColumnSpacing="12">
+                                                    <Grid.ColumnDefinitions>
+                                                        <ColumnDefinition Width="220" />
+                                                        <ColumnDefinition Width="*" />
+                                                    </Grid.ColumnDefinitions>
+                                                    <TextBlock VerticalAlignment="Center" Style="{StaticResource DboLabel}" Text="自動選最快線路" />
+                                                    <ToggleSwitch x:Name="AutoPickFastestToggle" Grid.Column="1" OffContent="關" OnContent="開" />
+                                                </Grid>
+                                                <!--  第九階段：自動預下載 / 公告橫幅開關 / 自訂公告 JSON 網址（網址按下方「儲存下載設定」一併存）  -->
+                                                <Border Height="1" Background="{ThemeResource DboDividerBrush}" />
+                                                <Grid ColumnSpacing="12">
+                                                    <Grid.ColumnDefinitions>
+                                                        <ColumnDefinition Width="220" />
+                                                        <ColumnDefinition Width="*" />
+                                                    </Grid.ColumnDefinitions>
+                                                    <TextBlock VerticalAlignment="Center" Style="{StaticResource DboLabel}" Text="自動預下載補丁" />
+                                                    <ToggleSwitch x:Name="AutoPreDownloadToggle" Grid.Column="1" OffContent="關" OnContent="開" Toggled="AutoPreDownloadToggle_Toggled" />
+                                                </Grid>
+                                                <TextBlock Style="{StaticResource DboLabel}" Text="檢查到新版時先把補丁下載到暫存（不套用），正式更新時校驗後直接套用。與正式更新共用下載管線，速度限制一併生效。" TextWrapping="Wrap" />
+                                                <Grid ColumnSpacing="12">
+                                                    <Grid.ColumnDefinitions>
+                                                        <ColumnDefinition Width="220" />
+                                                        <ColumnDefinition Width="*" />
+                                                    </Grid.ColumnDefinitions>
+                                                    <TextBlock VerticalAlignment="Center" Style="{StaticResource DboLabel}" Text="主畫面公告橫幅" />
+                                                    <ToggleSwitch x:Name="ShowAnnouncementBannerToggle" Grid.Column="1" OffContent="關" OnContent="開" Toggled="ShowAnnouncementBannerToggle_Toggled" />
+                                                </Grid>
+                                                <Grid ColumnSpacing="12">
+                                                    <Grid.ColumnDefinitions>
+                                                        <ColumnDefinition Width="220" />
+                                                        <ColumnDefinition Width="*" />
+                                                    </Grid.ColumnDefinitions>
+                                                    <TextBlock VerticalAlignment="Center" Style="{StaticResource DboLabel}" Text="自訂公告 JSON 網址" />
+                                                    <TextBox x:Name="AnnouncementUrlTextBox" Grid.Column="1" PlaceholderText="留空使用官方公告；自訂 JSON 填這裡，按下方儲存" />
+                                                </Grid>
+                                                <Grid ColumnSpacing="12">
+                                                    <Grid.ColumnDefinitions>
+                                                        <ColumnDefinition Width="220" />
+                                                        <ColumnDefinition Width="*" />
+                                                    </Grid.ColumnDefinitions>
+                                                    <TextBlock VerticalAlignment="Center" Style="{StaticResource DboLabel}" Text="代理模式" />
+                                                    <ComboBox x:Name="ProxyModeComboBox" Grid.Column="1" MinWidth="220" HorizontalAlignment="Left">
+                                                        <ComboBoxItem Content="自動偵測" Tag="auto" />
+                                                        <ComboBoxItem Content="直連（關閉）" Tag="off" />
+                                                        <ComboBoxItem Content="自訂" Tag="custom" />
+                                                        <ComboBoxItem Content="跟隨系統" Tag="system" />
+                                                    </ComboBox>
+                                                </Grid>
+                                                <Grid ColumnSpacing="12">
+                                                    <Grid.ColumnDefinitions>
+                                                        <ColumnDefinition Width="220" />
+                                                        <ColumnDefinition Width="*" />
+                                                    </Grid.ColumnDefinitions>
+                                                    <TextBlock VerticalAlignment="Center" Style="{StaticResource DboLabel}" Text="代理位址" />
+                                                    <TextBox x:Name="ProxyUrlTextBox" Grid.Column="1" PlaceholderText="留空自動偵測；自訂代理位址填這裡" />
+                                                </Grid>
+                                                <Button x:Name="SettingsSaveButton" HorizontalAlignment="Left" sh:PointerCursor.CursorShape="Hand" Click="SettingsSaveButton_Click" Content="儲存下載設定" />
+                                            </StackPanel>
+                                        </Border>
+                                    </StackPanel>
+
+
+                                    <!--  第十階段：CDN 路線優化 + Proxy 加速卡（一功能一卡）  -->
+                                    <Border Style="{StaticResource DboCard}">
+                                        <StackPanel Spacing="12">
+                                            <TextBlock Style="{StaticResource DboCardTitle}" Text="CDN 路線優化" />
+                                            <TextBlock x:Name="RouteSummaryText" Style="{StaticResource DboLabel}" Text="目前路線：尚未測速" TextWrapping="Wrap" />
+                                            <Grid ColumnSpacing="12">
+                                                <Grid.ColumnDefinitions><ColumnDefinition Width="220" /><ColumnDefinition Width="*" /></Grid.ColumnDefinitions>
+                                                <TextBlock VerticalAlignment="Center" Style="{StaticResource DboLabel}" Text="選線模式" />
+                                                <ComboBox x:Name="RouteModeComboBox" Grid.Column="1" MinWidth="220" HorizontalAlignment="Left">
+                                                    <ComboBoxItem Content="自動最快" Tag="auto" />
+                                                    <ComboBoxItem Content="優先順序" Tag="priority" />
+                                                    <ComboBoxItem Content="手動釘住" Tag="manual" />
+                                                </ComboBox>
+                                            </Grid>
+                                            <Grid ColumnSpacing="12">
+                                                <Grid.ColumnDefinitions><ColumnDefinition Width="220" /><ColumnDefinition Width="*" /></Grid.ColumnDefinitions>
+                                                <TextBlock VerticalAlignment="Top" Style="{StaticResource DboLabel}" Text="Proxy 清單（每行一個）" TextWrapping="Wrap" />
+                                                <TextBox x:Name="ProxyListTextBox" Grid.Column="1" Height="64" AcceptsReturn="True" TextWrapping="Wrap" PlaceholderText="http:// 或 socks5://，每行一個；不內建公開清單" />
+                                            </Grid>
+                                            <Grid ColumnSpacing="12">
+                                                <Grid.ColumnDefinitions><ColumnDefinition Width="220" /><ColumnDefinition Width="*" /></Grid.ColumnDefinitions>
+                                                <TextBlock VerticalAlignment="Top" Style="{StaticResource DboLabel}" Text="Proxy 略過（每行一個網域）" TextWrapping="Wrap" />
+                                                <TextBox x:Name="ProxyBypassTextBox" Grid.Column="1" Height="48" AcceptsReturn="True" TextWrapping="Wrap" PlaceholderText="*.example.com；localhost 與區網永遠略過" />
+                                            </Grid>
+                                            <StackPanel Orientation="Horizontal" Spacing="8">
+                                                <Button x:Name="RouteProbeAllButton" sh:PointerCursor.CursorShape="Hand" Click="RouteProbeAllButton_Click" Content="全部測速" />
+                                                <Button x:Name="RouteUnpinButton" sh:PointerCursor.CursorShape="Hand" Click="RouteUnpinButton_Click" Content="取消釘住" />
+                                            </StackPanel>
+                                            <TextBlock x:Name="RouteProbeResultsText" Style="{StaticResource DboLabel}" Text="" TextWrapping="Wrap" />
+                                        </StackPanel>
+                                    </Border>
+                                    <!--  第十階段：漢化線上更新卡（一功能一卡）  -->
+                                    <Border Style="{StaticResource DboCard}">
+                                        <StackPanel Spacing="12">
+                                            <Grid ColumnSpacing="12">
+                                                <Grid.ColumnDefinitions><ColumnDefinition Width="*" /><ColumnDefinition Width="Auto" /></Grid.ColumnDefinitions>
+                                                <StackPanel Spacing="4">
+                                                    <TextBlock Style="{StaticResource DboCardTitle}" Text="漢化線上更新" />
+                                                    <TextBlock Style="{StaticResource DboLabel}" Text="從自訂來源檢查並更新漢化包" TextWrapping="Wrap" />
+                                                    <TextBlock x:Name="HanhuaOnlineSummaryText" Style="{StaticResource DboLabel}" Text="尚未設定來源" TextWrapping="Wrap" />
+                                                </StackPanel>
+                                                <ToggleSwitch x:Name="HanhuaOnlineToggle" Grid.Column="1" VerticalAlignment="Top" OffContent="關" OnContent="開" Toggled="HanhuaOnlineToggle_Toggled" />
+                                            </Grid>
+                                            <StackPanel x:Name="HanhuaOnlineBody" Spacing="12">
+                                                <Border Height="1" Background="{ThemeResource DboDividerBrush}" />
+                                                <Grid ColumnSpacing="12">
+                                                    <Grid.ColumnDefinitions><ColumnDefinition Width="220" /><ColumnDefinition Width="*" /></Grid.ColumnDefinitions>
+                                                    <TextBlock VerticalAlignment="Top" Style="{StaticResource DboLabel}" Text="漢化來源網址（manifest，每行一個，依序備援）" TextWrapping="Wrap" />
+                                                    <TextBox x:Name="HanhuaManifestUrlsTextBox" Grid.Column="1" Height="64" AcceptsReturn="True" TextWrapping="Wrap" PlaceholderText="https://…/manifest.json（每行一個）" />
+                                                </Grid>
+                                                <TextBlock Style="{StaticResource DboLabel}" TextWrapping="Wrap" Text="留空表示未設定，不會連網檢查。放哪由你決定：GitHub、鏡像或自架皆可，格式見 manifest 範例。" />
+                                                <Grid ColumnSpacing="12">
+                                                    <Grid.ColumnDefinitions><ColumnDefinition Width="220" /><ColumnDefinition Width="*" /></Grid.ColumnDefinitions>
+                                                    <TextBlock VerticalAlignment="Center" Style="{StaticResource DboLabel}" Text="漢化語言" />
+                                                    <ComboBox x:Name="HanhuaFlavorComboBox" Grid.Column="1" MinWidth="220" HorizontalAlignment="Left">
+                                                        <ComboBoxItem Content="繁體中文" Tag="zh-TW" />
+                                                        <ComboBoxItem Content="簡體中文" Tag="zh-CN" />
+                                                    </ComboBox>
+                                                </Grid>
+                                                <Grid ColumnSpacing="12">
+                                                    <Grid.ColumnDefinitions><ColumnDefinition Width="220" /><ColumnDefinition Width="*" /></Grid.ColumnDefinitions>
+                                                    <TextBlock VerticalAlignment="Center" Style="{StaticResource DboLabel}" Text="自動檢查漢化更新" />
+                                                    <ToggleSwitch x:Name="HanhuaAutoCheckToggle" Grid.Column="1" OffContent="關" OnContent="開" />
+                                                </Grid>
+                                                <Grid ColumnSpacing="12">
+                                                    <Grid.ColumnDefinitions><ColumnDefinition Width="220" /><ColumnDefinition Width="*" /></Grid.ColumnDefinitions>
+                                                    <TextBlock VerticalAlignment="Center" Style="{StaticResource DboLabel}" Text="跟遊戲補丁一起更新漢化" />
+                                                    <ToggleSwitch x:Name="HanhuaWithGamePatchToggle" Grid.Column="1" OffContent="關" OnContent="開" />
+                                                </Grid>
+                                                <StackPanel Orientation="Horizontal" Spacing="8">
+                                                    <Button x:Name="HanhuaCheckButton" sh:PointerCursor.CursorShape="Hand" Click="HanhuaCheckButton_Click" Content="立即檢查" />
+                                                    <Button x:Name="HanhuaUpdateButton" sh:PointerCursor.CursorShape="Hand" Click="HanhuaUpdateButton_Click" Content="立即更新" />
+                                                    <Button x:Name="HanhuaCancelButton" sh:PointerCursor.CursorShape="Hand" Click="HanhuaCancelButton_Click" Content="取消" IsEnabled="False" />
+                                                </StackPanel>
+                                                <ProgressBar x:Name="HanhuaProgressBar" Minimum="0" Maximum="100" Value="0" Visibility="Collapsed" />
+                                                <TextBlock x:Name="HanhuaStatusText" Style="{StaticResource DboLabel}" TextWrapping="Wrap" />
+                                            </StackPanel>
+                                        </StackPanel>
+                                    </Border>
+
+                                    <!--  ===== 分類：檔案管理 =====  -->
+                                    <StackPanel x:Name="SettingsCatFiles" Spacing="12" Visibility="Collapsed">
+                                        <Border Style="{StaticResource DboCard}">
+                                            <StackPanel Spacing="12">
+                                                <TextBlock Style="{StaticResource DboCardTitle}" Text="遊戲目錄" />
+                                                <TextBlock x:Name="SettingsGameDirText" Style="{StaticResource DboValue}" Text="尚未選擇遊戲目錄" TextTrimming="CharacterEllipsis" />
+                                                <Button x:Name="SettingsSelectDirButton" HorizontalAlignment="Left" sh:PointerCursor.CursorShape="Hand" Click="SettingsSelectDirButton_Click" Content="重新選擇遊戲目錄" />
+                                            </StackPanel>
+                                        </Border>
+                                        <Border Style="{StaticResource DboCard}">
+                                            <StackPanel Spacing="12">
+                                                <TextBlock Style="{StaticResource DboCardTitle}" Text="資料目錄" />
+                                                <TextBlock x:Name="DataDirText" Style="{StaticResource DboValue}" Text="—" TextTrimming="CharacterEllipsis" />
+                                                <StackPanel Orientation="Horizontal" Spacing="8">
+                                                    <Button x:Name="OpenConfigDirButton" sh:PointerCursor.CursorShape="Hand" Click="OpenConfigDirButton_Click" Content="開啟資料目錄" />
+                                                    <Button x:Name="DataDirReselectButton" sh:PointerCursor.CursorShape="Hand" Click="DataDirReselectButton_Click" Content="重新選擇…" />
+                                                </StackPanel>
+                                                <TextBlock Style="{StaticResource DboLabel}" Text="資料目錄由便攜模式決定：exe 旁有 portable.txt 時用 exe 旁 data 資料夾，否則用 %LOCALAPPDATA%\DBOZeroLauncher。" TextWrapping="Wrap" />
+                                            </StackPanel>
+                                        </Border>
+                                        <Border Style="{StaticResource DboCard}">
+                                            <StackPanel Spacing="12">
+                                                <TextBlock Style="{StaticResource DboCardTitle}" Text="備份與還原" />
+                                                <StackPanel Orientation="Horizontal" Spacing="8">
+                                                    <Button x:Name="BackupSettingsButton" sh:PointerCursor.CursorShape="Hand" Click="BackupSettingsButton_Click" Content="備份設定" />
+                                                    <Button x:Name="ResetSettingsButton" sh:PointerCursor.CursorShape="Hand" Click="ResetSettingsButton_Click" Content="恢復初始設定" />
+                                                </StackPanel>
+                                                <TextBlock x:Name="BackupStatusText" Style="{StaticResource DboLabel}" Text="備份會把 settings.json、遊戲時間與背景設定打包成 zip，放在資料目錄的 backups 資料夾。" TextWrapping="Wrap" />
+                                            </StackPanel>
+                                        </Border>
+                                        <Border Style="{StaticResource DboCard}">
+                                            <StackPanel Spacing="12">
+                                                <TextBlock Style="{StaticResource DboCardTitle}" Text="日誌" />
+                                                <TextBlock x:Name="LogDirText" Style="{StaticResource DboValue}" Text="—" TextTrimming="CharacterEllipsis" />
+                                                <Button x:Name="OpenLogDirButton" HorizontalAlignment="Left" sh:PointerCursor.CursorShape="Hand" Click="OpenLogDirButton_Click" Content="開啟日誌資料夾" />
+                                            </StackPanel>
+                                        </Border>
+                                        <Border Style="{StaticResource DboCard}">
+                                            <StackPanel Spacing="12">
+                                                <TextBlock Style="{StaticResource DboCardTitle}" Text="快取" />
+                                                <TextBlock x:Name="CacheStatsText" Style="{StaticResource DboLabel}" Text="尚未統計。" TextWrapping="Wrap" />
+                                                <CheckBox x:Name="ClearBackgroundCheckBox" Content="同時清理自訂背景檔案" Foreground="{ThemeResource DboTitleBrush}" />
+                                                <StackPanel Orientation="Horizontal" Spacing="8">
+                                                    <Button x:Name="RefreshCacheStatsButton" sh:PointerCursor.CursorShape="Hand" Click="RefreshCacheStatsButton_Click" Content="重新統計" />
+                                                    <Button x:Name="SettingsClearCacheButton" sh:PointerCursor.CursorShape="Hand" Click="SettingsClearCacheButton_Click" Content="清除快取" />
+                                                </StackPanel>
+                                            </StackPanel>
+                                        </Border>
+                                    </StackPanel>
+
+                                    <!--  ===== 分類：鍵盤快捷鍵 =====  -->
+                                    <StackPanel x:Name="SettingsCatHotkeys" Spacing="12" Visibility="Collapsed">
+                                        <Border Style="{StaticResource DboCard}">
+                                            <StackPanel Spacing="12">
+                                                <TextBlock Style="{StaticResource DboCardTitle}" Text="鍵盤快捷鍵" />
+                                                <Grid ColumnSpacing="12">
+                                                    <Grid.ColumnDefinitions>
+                                                        <ColumnDefinition Width="220" />
+                                                        <ColumnDefinition Width="*" />
+                                                    </Grid.ColumnDefinitions>
+                                                    <TextBlock VerticalAlignment="Center" Style="{StaticResource DboLabel}" Text="全域熱鍵" />
+                                                    <ToggleSwitch x:Name="HotkeyToggle" Grid.Column="1" OffContent="關" OnContent="開" Toggled="HotkeyToggle_Toggled" />
+                                                </Grid>
+                                                <Border Height="1" Background="{ThemeResource DboDividerBrush}" />
+                                                <Grid ColumnSpacing="12">
+                                                    <Grid.ColumnDefinitions>
+                                                        <ColumnDefinition Width="220" />
+                                                        <ColumnDefinition Width="*" />
+                                                    </Grid.ColumnDefinitions>
+                                                    <TextBlock Style="{StaticResource DboValue}" Text="Ctrl + Alt + D" />
+                                                    <TextBlock Grid.Column="1" Style="{StaticResource DboLabel}" Text="顯示／隱藏主視窗" />
+                                                </Grid>
+                                                <Grid ColumnSpacing="12">
+                                                    <Grid.ColumnDefinitions>
+                                                        <ColumnDefinition Width="220" />
+                                                        <ColumnDefinition Width="*" />
+                                                    </Grid.ColumnDefinitions>
+                                                    <TextBlock Style="{StaticResource DboValue}" Text="Ctrl + Alt + U" />
+                                                    <TextBlock Grid.Column="1" Style="{StaticResource DboLabel}" Text="檢查更新" />
+                                                </Grid>
+                                                <TextBlock Style="{StaticResource DboLabel}" Text="熱鍵開關變更後需重新啟動更新器生效。" TextWrapping="Wrap" />
+                                            </StackPanel>
+                                        </Border>
+                                    </StackPanel>
+
+                                    <!--  ===== 分類：進階 =====  -->
+                                    <StackPanel x:Name="SettingsCatAdvanced" Spacing="12" Visibility="Collapsed">
+                                        <Border Style="{StaticResource DboCard}">
+                                            <StackPanel Spacing="12">
+                                                <TextBlock Style="{StaticResource DboCardTitle}" Text="背景" />
+                                                <TextBlock x:Name="SettingsBackgroundText" Style="{StaticResource DboValue}" Text="目前背景：預設圖" TextTrimming="CharacterEllipsis" />
+                                                <StackPanel Orientation="Horizontal" Spacing="8">
+                                                    <Button x:Name="SettingsBackgroundButton" sh:PointerCursor.CursorShape="Hand" Click="SettingsBackgroundButton_Click" Content="選擇自訂圖" />
+                                                    <Button x:Name="SettingsBackgroundResetButton" sh:PointerCursor.CursorShape="Hand" Click="SettingsBackgroundResetButton_Click" Content="還原預設圖" />
+                                                </StackPanel>
+                                                <TextBlock Style="{StaticResource DboLabel}" Text="背景切換器（點選下方圖片立即套用）" />
+                                                <ListView x:Name="BackgroundListView"
+                                                          MaxHeight="180"
+                                                          Background="{ThemeResource DboListBackgroundBrush}"
+                                                          BorderBrush="{ThemeResource DboCardBorderBrush}"
+                                                          BorderThickness="1"
+                                                          CornerRadius="8"
+                                                          Foreground="{ThemeResource DboTitleBrush}"
+                                                          IsItemClickEnabled="True"
+                                                          ItemClick="BackgroundListView_ItemClick"
+                                                          SelectionMode="Single" />
+                                                <!--  第八階段：線上圖庫 + 影片背景  -->
+                                                <Border Height="1" Background="{ThemeResource DboDividerBrush}" />
+                                                <TextBlock Style="{StaticResource DboLabel}" Text="線上圖庫（貼上圖片網址，下載後加入圖庫，離線也能用）" TextWrapping="Wrap" />
+                                                <Grid ColumnSpacing="8">
+                                                    <Grid.ColumnDefinitions>
+                                                        <ColumnDefinition Width="*" />
+                                                        <ColumnDefinition Width="Auto" />
+                                                    </Grid.ColumnDefinitions>
+                                                    <TextBox x:Name="OnlineBackgroundUrlBox"
+                                                             PlaceholderText="https://…/image.jpg（圖片直接網址，jpg／png／webp，上限 20 MB）" />
+                                                    <Button x:Name="OnlineBackgroundDownloadButton"
+                                                            Grid.Column="1"
+                                                            sh:PointerCursor.CursorShape="Hand"
+                                                            Click="OnlineBackgroundDownloadButton_Click"
+                                                            Content="下載加入" />
+                                                </Grid>
+                                                <TextBlock x:Name="OnlineBackgroundStatusText" Style="{StaticResource DboLabel}" Text="" TextWrapping="Wrap" />
+                                                <TextBlock Style="{StaticResource DboLabel}" Text="圖庫（點選立即套用；影片只記原檔路徑、不複製）" />
+                                                <ListView x:Name="OnlineGalleryListView"
+                                                          MaxHeight="180"
+                                                          Background="{ThemeResource DboListBackgroundBrush}"
+                                                          BorderBrush="{ThemeResource DboCardBorderBrush}"
+                                                          BorderThickness="1"
+                                                          CornerRadius="8"
+                                                          Foreground="{ThemeResource DboTitleBrush}"
+                                                          IsItemClickEnabled="True"
+                                                          ItemClick="OnlineGalleryListView_ItemClick"
+                                                          SelectionMode="Single" />
+                                                <StackPanel Orientation="Horizontal" Spacing="8">
+                                                    <Button x:Name="SettingsVideoBackgroundButton" sh:PointerCursor.CursorShape="Hand" Click="SettingsVideoBackgroundButton_Click" Content="選擇影片背景（mp4）" />
+                                                </StackPanel>
+                                                <TextBlock Style="{StaticResource DboLabel}" Text="影片背景循環靜音播放；視窗隱藏到托盤時自動暫停，顯示時恢復。mp4（H.264）最穩，其他編碼取決於系統解碼器。" TextWrapping="Wrap" />
+                                                
+                                                <Border Height="1" Background="{ThemeResource DboDividerBrush}" />
+                                                <TextBlock Style="{StaticResource DboLabel}" Text="SWF 背景" />
+                                                <TextBlock Style="{StaticResource DboLabel}" Text="抽圖當背景，或用動畫元件轉幀播放" TextWrapping="Wrap" />
+                                                <StackPanel Orientation="Horizontal" Spacing="8">
+                                                    <Button x:Name="SwfPickButton" sh:PointerCursor.CursorShape="Hand" Click="SwfPickButton_Click" Content="選擇 SWF 抽圖" />
+                                                    <Button x:Name="SwfAnimButton" sh:PointerCursor.CursorShape="Hand" Click="SwfAnimButton_Click" Content="SWF 動畫背景" />
+                                                    <Button x:Name="SwfDownloadExporterButton" sh:PointerCursor.CursorShape="Hand" Click="SwfDownloadExporterButton_Click" Content="下載動畫元件" />
+                                                </StackPanel>
+                                                <Grid ColumnSpacing="12">
+                                                    <Grid.ColumnDefinitions><ColumnDefinition Width="220" /><ColumnDefinition Width="*" /></Grid.ColumnDefinitions>
+                                                    <TextBlock VerticalAlignment="Center" Style="{StaticResource DboLabel}" Text="動畫元件下載網址" />
+                                                    <TextBox x:Name="SwfExporterUrlTextBox" Grid.Column="1" PlaceholderText="留空未設定；填 zip 網址後按下載動畫元件" />
+                                                </Grid>
+                                                <TextBlock x:Name="SwfStatusText" Style="{StaticResource DboLabel}" Text="" TextWrapping="Wrap" />
+<Grid ColumnSpacing="12">
+                                                    <Grid.ColumnDefinitions>
+                                                        <ColumnDefinition Width="220" />
+                                                        <ColumnDefinition Width="*" />
+                                                    </Grid.ColumnDefinitions>
+                                                    <TextBlock VerticalAlignment="Center" Style="{StaticResource DboLabel}" Text="主題色跟隨背景" />
+                                                    <ToggleSwitch x:Name="AccentFollowToggle" Grid.Column="1" OffContent="關" OnContent="開" Toggled="AccentFollowToggle_Toggled" />
+                                                </Grid>
+                                                <TextBlock Style="{StaticResource DboLabel}" Text="關閉後，換背景時不再從圖片擷取主題色（目前主題色維持不變）。" TextWrapping="Wrap" />
+                                            </StackPanel>
+                                        </Border>
+                                        <Border Style="{StaticResource DboCard}">
+                                            <StackPanel Spacing="12">
+                                                <TextBlock Style="{StaticResource DboCardTitle}" Text="系統整合" />
+                                                <Grid ColumnSpacing="12">
+                                                    <Grid.ColumnDefinitions>
+                                                        <ColumnDefinition Width="220" />
+                                                        <ColumnDefinition Width="*" />
+                                                    </Grid.ColumnDefinitions>
+                                                    <TextBlock VerticalAlignment="Center" Style="{StaticResource DboLabel}" Text="開機自啟" />
+                                                    <ToggleSwitch x:Name="AutoStartToggle" Grid.Column="1" OffContent="關" OnContent="開" Toggled="AutoStartToggle_Toggled" />
+                                                </Grid>
+                                                <TextBlock x:Name="ProtocolStatusText" Style="{StaticResource DboValue}" Text="dbozero:// 協定：檢查中…" TextWrapping="Wrap" />
+                                                <StackPanel Orientation="Horizontal" Spacing="8">
+                                                    <Button x:Name="ProtocolRegisterButton" sh:PointerCursor.CursorShape="Hand" Click="ProtocolRegisterButton_Click" Content="註冊 dbozero:// 協定" />
+                                                    <Button x:Name="ProtocolUnregisterButton" sh:PointerCursor.CursorShape="Hand" Click="ProtocolUnregisterButton_Click" Content="取消註冊" />
+                                                </StackPanel>
+                                                <StackPanel Orientation="Horizontal" Spacing="8">
+                                                    <Button x:Name="WidgetToggleButton" sh:PointerCursor.CursorShape="Hand" Click="WidgetToggleButton_Click" Content="桌面小工具 開／關" />
+                                                </StackPanel>
+                                            </StackPanel>
+                                        </Border>
+                                    </StackPanel>
+
+                                    <!--  ===== 分類：工具箱 =====  -->
+                                    <StackPanel x:Name="SettingsCatToolbox" Spacing="12" Visibility="Collapsed">
+                                        <TextBlock x:Name="ToolboxStatusText" Style="{StaticResource DboLabel}" Text="點選工具卡會跳到工具頁並執行；狀態以工具頁為準。" TextWrapping="Wrap" />
+                                        <Grid ColumnSpacing="12" RowSpacing="12">
+                                            <Grid.ColumnDefinitions>
+                                                <ColumnDefinition Width="*" />
+                                                <ColumnDefinition Width="*" />
+                                            </Grid.ColumnDefinitions>
+                                            <Grid.RowDefinitions>
+                                                <RowDefinition Height="Auto" />
+                                                <RowDefinition Height="Auto" />
+                                                <RowDefinition Height="Auto" />
+                                                <RowDefinition Height="Auto" />
+                                            </Grid.RowDefinitions>
+                                            <Button x:Name="ToolboxRepairButton" Grid.Row="0" Grid.Column="0" Padding="16" HorizontalAlignment="Stretch" HorizontalContentAlignment="Left" sh:PointerCursor.CursorShape="Hand" Click="ToolboxRepairButton_Click">
+                                                <StackPanel Spacing="4">
+                                                    <TextBlock Style="{StaticResource DboCardTitle}" Text="修復遊戲檔案" />
+                                                    <TextBlock Style="{StaticResource DboLabel}" Text="補齊缺失的補丁與檔案" TextWrapping="Wrap" />
+                                                </StackPanel>
+                                            </Button>
+                                            <Button x:Name="ToolboxClearCacheButton" Grid.Row="0" Grid.Column="1" Padding="16" HorizontalAlignment="Stretch" HorizontalContentAlignment="Left" sh:PointerCursor.CursorShape="Hand" Click="ToolboxClearCacheButton_Click">
+                                                <StackPanel Spacing="4">
+                                                    <TextBlock Style="{StaticResource DboCardTitle}" Text="清除快取" />
+                                                    <TextBlock Style="{StaticResource DboLabel}" Text="更新暫存、公告快取與日誌檔" TextWrapping="Wrap" />
+                                                </StackPanel>
+                                            </Button>
+                                            <Button x:Name="ToolboxDepsButton" Grid.Row="1" Grid.Column="0" Padding="16" HorizontalAlignment="Stretch" HorizontalContentAlignment="Left" sh:PointerCursor.CursorShape="Hand" Click="ToolboxDepsButton_Click">
+                                                <StackPanel Spacing="4">
+                                                    <TextBlock Style="{StaticResource DboCardTitle}" Text="檢查遊戲元件" />
+                                                    <TextBlock Style="{StaticResource DboLabel}" Text="VC++ x64/x86、DirectX" TextWrapping="Wrap" />
+                                                </StackPanel>
+                                            </Button>
+                                            <Button x:Name="ToolboxVerifyButton" Grid.Row="1" Grid.Column="1" Padding="16" HorizontalAlignment="Stretch" HorizontalContentAlignment="Left" sh:PointerCursor.CursorShape="Hand" Click="ToolboxVerifyButton_Click">
+                                                <StackPanel Spacing="4">
+                                                    <TextBlock Style="{StaticResource DboCardTitle}" Text="驗證遊戲檔案" />
+                                                    <TextBlock Style="{StaticResource DboLabel}" Text="檢查關鍵檔案是否完整" TextWrapping="Wrap" />
+                                                </StackPanel>
+                                            </Button>
+                                            <Button x:Name="ToolboxHanhuaButton" Grid.Row="2" Grid.Column="0" Padding="16" HorizontalAlignment="Stretch" HorizontalContentAlignment="Left" sh:PointerCursor.CursorShape="Hand" Click="ToolboxHanhuaButton_Click">
+                                                <StackPanel Spacing="4">
+                                                    <TextBlock Style="{StaticResource DboCardTitle}" Text="套用漢化" />
+                                                    <TextBlock Style="{StaticResource DboLabel}" Text="繁體／簡體漢化套用與還原" TextWrapping="Wrap" />
+                                                </StackPanel>
+                                            </Button>
+                                            <Button x:Name="ToolboxQosButton" Grid.Row="2" Grid.Column="1" Padding="16" HorizontalAlignment="Stretch" HorizontalContentAlignment="Left" sh:PointerCursor.CursorShape="Hand" Click="ToolboxQosButton_Click">
+                                                <StackPanel Spacing="4">
+                                                    <TextBlock Style="{StaticResource DboCardTitle}" Text="網路優化 QoS" />
+                                                    <TextBlock Style="{StaticResource DboLabel}" Text="需管理員權限" TextWrapping="Wrap" />
+                                                </StackPanel>
+                                            </Button>
+                                            <Button x:Name="ToolboxWifiButton" Grid.Row="3" Grid.Column="0" Padding="16" HorizontalAlignment="Stretch" HorizontalContentAlignment="Left" sh:PointerCursor.CursorShape="Hand" Click="ToolboxWifiButton_Click">
+                                                <StackPanel Spacing="4">
+                                                    <TextBlock Style="{StaticResource DboCardTitle}" Text="WiFi 優化" />
+                                                    <TextBlock Style="{StaticResource DboLabel}" Text="需管理員權限" TextWrapping="Wrap" />
+                                                </StackPanel>
+                                            </Button>
+                                            <Button x:Name="ToolboxHotspotButton" Grid.Row="3" Grid.Column="1" Padding="16" HorizontalAlignment="Stretch" HorizontalContentAlignment="Left" sh:PointerCursor.CursorShape="Hand" Click="ToolboxHotspotButton_Click">
+                                                <StackPanel Spacing="4">
+                                                    <TextBlock Style="{StaticResource DboCardTitle}" Text="熱點優化" />
+                                                    <TextBlock Style="{StaticResource DboLabel}" Text="需管理員權限" TextWrapping="Wrap" />
+                                                </StackPanel>
+                                            </Button>
+                                        </Grid>
+                                    </StackPanel>
+
+
+                                    <!--  ===== 分類：遊戲圖形（第九階段 C） =====  -->
+                                    <StackPanel x:Name="SettingsCatGraphics" Spacing="12" Visibility="Collapsed">
+                                        <Border Style="{StaticResource DboCard}">
+                                            <StackPanel Spacing="12">
+                                                <TextBlock Style="{StaticResource DboCardTitle}" Text="遊戲圖形設定" />
+                                                <TextBlock Style="{StaticResource DboLabel}" TextWrapping="Wrap"
+                                                           Text="偵測客戶端圖形設定檔（user\SystemEnv.txt）。格式確認前只唯讀顯示，不會改寫未知檔案；可編輯時寫入前會自動備份原檔，遊戲與官方啟動器執行中不可寫入。" />
+                                                <TextBlock x:Name="GraphicsDetectText" Style="{StaticResource DboLabel}" TextWrapping="Wrap" Text="尚未偵測。" />
+                                                <Button x:Name="GraphicsDetectButton" HorizontalAlignment="Left"
+                                                        sh:PointerCursor.CursorShape="Hand" Click="GraphicsDetectButton_Click" Content="重新偵測" />
+                                                <Border Height="1" Background="{ThemeResource DboDividerBrush}" />
+                                                <Grid ColumnSpacing="12" RowSpacing="8">
+                                                    <Grid.ColumnDefinitions>
+                                                        <ColumnDefinition Width="220" />
+                                                        <ColumnDefinition Width="*" />
+                                                    </Grid.ColumnDefinitions>
+                                                    <Grid.RowDefinitions>
+                                                        <RowDefinition Height="Auto" />
+                                                        <RowDefinition Height="Auto" />
+                                                        <RowDefinition Height="Auto" />
+                                                    </Grid.RowDefinitions>
+                                                    <TextBlock Grid.Row="0" Grid.Column="0" VerticalAlignment="Center" Style="{StaticResource DboLabel}" Text="解析度" />
+                                                    <StackPanel Grid.Row="0" Grid.Column="1" Orientation="Horizontal" Spacing="8">
+                                                        <TextBox x:Name="GraphicsWidthBox" Width="90" PlaceholderText="寬" />
+                                                        <TextBlock VerticalAlignment="Center" Style="{StaticResource DboLabel}" Text="×" />
+                                                        <TextBox x:Name="GraphicsHeightBox" Width="90" PlaceholderText="高" />
+                                                    </StackPanel>
+                                                    <TextBlock Grid.Row="1" Grid.Column="0" VerticalAlignment="Center" Style="{StaticResource DboLabel}" Text="視窗模式" />
+                                                    <ToggleSwitch x:Name="GraphicsWindowModeToggle" Grid.Row="1" Grid.Column="1"
+                                                                  OffContent="全螢幕" OnContent="視窗" />
+                                                    <Button x:Name="GraphicsApplyButton" Grid.Row="2" Grid.Column="1" HorizontalAlignment="Left"
+                                                            sh:PointerCursor.CursorShape="Hand" Click="GraphicsApplyButton_Click"
+                                                            Content="套用（先備份原檔）" IsEnabled="False" />
+                                                </Grid>
+                                                <TextBlock x:Name="GraphicsStatusText" Style="{StaticResource DboLabel}" TextWrapping="Wrap" />
+                                            </StackPanel>
+                                        </Border>
+                                    </StackPanel>
+                                </StackPanel>
+                            </ScrollViewer>
+                        </Grid>
+                    </Grid>
                 </Grid>
 
             </Grid>

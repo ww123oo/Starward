@@ -1,6 +1,0 @@
-src\Starward.Core
-src\Starward.GameInstall
-src\Starward.Setup.Core
-src\Starward.Setup
-src\Starward.Launcher
-src\Starward\Helpers\GPUInfoHelper.cs
